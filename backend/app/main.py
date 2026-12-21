@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from backend.app.timestamps import serialise_timestamp, timestamp_sort_key
 from db import get_readonly_driver
 from pipeline.validate.aliases import normalise
 
@@ -102,32 +103,6 @@ def get_db_driver() -> Iterator[Driver]:
     """Yield a read-only Neo4j driver for the duration of a request."""
     with get_readonly_driver() as driver:
         yield driver
-
-
-def _serialise_timestamp(value: Any) -> str | None:
-    """Convert a Neo4j DateTime, Python datetime, or string into ISO 8601 text."""
-    if value is None:
-        return None
-    if hasattr(value, "isoformat"):
-        return value.isoformat()
-    return str(value)
-
-
-def _timestamp_sort_key(value: Any) -> datetime:
-    """Convert timestamp values (including Neo4j DateTime) to UTC datetime for sorting."""
-    if hasattr(value, "to_native"):
-        value = value.to_native()
-    if isinstance(value, datetime):
-        return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
-    if isinstance(value, str) and value.strip():
-        raw = value.strip()
-        candidate = f"{raw[:-1]}+00:00" if raw.endswith("Z") else raw
-        try:
-            parsed = datetime.fromisoformat(candidate)
-            return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
-        except ValueError:
-            pass
-    return datetime.min.replace(tzinfo=timezone.utc)
 
 
 def _parse_query_boundary(value: str | None, *, is_end: bool) -> datetime | None:
@@ -260,7 +235,7 @@ def get_source(
     return SourceResponse(
         source_id=str(row["source_id"]),
         author=row.get("author"),
-        timestamp=_serialise_timestamp(row.get("timestamp")),
+        timestamp=serialise_timestamp(row.get("timestamp")),
         text=row.get("text"),
         url=row.get("url"),
     )
@@ -295,7 +270,7 @@ def get_subgraph(
             end_iso,
         )
 
-    rows.sort(key=lambda r: _timestamp_sort_key(r.get("timestamp")))
+    rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
 
     nodes_by_id: dict[str, SubgraphNode] = {}
     edges: list[SubgraphEdge] = []
@@ -316,7 +291,7 @@ def get_subgraph(
                 source=src,
                 target=tgt,
                 relation=str(row["relation"]),
-                timestamp=_serialise_timestamp(row.get("timestamp")) or "",
+                timestamp=serialise_timestamp(row.get("timestamp")) or "",
                 source_id=row.get("source_id"),
             )
         )
