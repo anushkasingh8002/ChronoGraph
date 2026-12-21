@@ -7,16 +7,23 @@ from neo4j import Driver, GraphDatabase
 from config import load_settings
 
 
-def get_driver(
-    uri: str | None = None,
-    user: str | None = None,
-    password: str | None = None,
+def _build_driver(
+    uri: str | None,
+    user: str | None,
+    password: str | None,
+    *,
+    readonly: bool,
 ) -> Driver:
-    """Return an official Neo4j Driver using settings from config or overrides."""
     current = load_settings()
     resolved_uri = current.neo4j_uri if uri is None else uri
-    resolved_user = current.neo4j_user if user is None else user
-    resolved_password = current.neo4j_password if password is None else password
+    default_user = (
+        current.neo4j_readonly_user if readonly else current.neo4j_user
+    )
+    default_password = (
+        current.neo4j_readonly_password if readonly else current.neo4j_password
+    )
+    resolved_user = default_user if user is None else user
+    resolved_password = default_password if password is None else password
 
     if not resolved_uri:
         raise ValueError("NEO4J_URI must be a non-empty string.")
@@ -25,3 +32,21 @@ def get_driver(
         resolved_uri,
         auth=(resolved_user, resolved_password),
     )
+
+
+def get_driver(
+    uri: str | None = None,
+    user: str | None = None,
+    password: str | None = None,
+) -> Driver:
+    """Return an official Neo4j Driver using settings from config or overrides."""
+    return _build_driver(uri, user, password, readonly=False)
+
+
+def get_readonly_driver(
+    uri: str | None = None,
+    user: str | None = None,
+    password: str | None = None,
+) -> Driver:
+    """Return an official Neo4j Driver using read-only credentials from config."""
+    return _build_driver(uri, user, password, readonly=True)
