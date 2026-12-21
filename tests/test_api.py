@@ -394,3 +394,25 @@ def test_subgraph_supports_comma_separated_entities_and_validates_dates(api_modu
 
     empty_entities = client.get("/subgraph?entities=   ")
     assert empty_entities.status_code == 422
+
+
+def test_health_and_read_endpoints_return_503_on_driver_or_connection_errors(
+    api_module,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    main_mod, _ = api_module
+    client = TestClient(main_mod.app)
+
+    # Bad NEO4J_URI inside get_readonly_driver() must return 503, not 500
+    monkeypatch.setenv("NEO4J_URI", "   ")
+    health_resp = client.get("/health")
+    assert health_resp.status_code == 503
+    assert health_resp.json()["neo4j"] == "unreachable"
+
+    class BrokenSessionDriver:
+        def session(self):
+            raise OSError("Neo4j socket closed")
+
+    main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: BrokenSessionDriver()
+    assert client.get("/source/slack-1").status_code == 503
+    assert client.get("/subgraph?entities=GCP").status_code == 503

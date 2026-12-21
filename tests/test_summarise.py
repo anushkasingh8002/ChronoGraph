@@ -62,7 +62,9 @@ class InMemorySummaryDriver:
                         "technology": params["technology"],
                         "entities": params["entities"],
                         "month": params["month"],
-                        "timestamp": params["timestamp"],
+                        "timestamp": params["start_timestamp"],
+                        "start_timestamp": params["start_timestamp"],
+                        "end_timestamp": params["end_timestamp"],
                         "summary": params["summary"],
                         "source_ids": list(params["source_ids"]),
                     }
@@ -240,6 +242,9 @@ def test_summarise_graph_stores_community_nodes_and_covers_links_idempotently(
     mar_gcp = driver.communities["community-gcp-2023-03"]
     assert mar_gcp["technology"] == "GCP"
     assert mar_gcp["month"] == "2023-03"
+    assert mar_gcp["entities"] == ["GCP", "Priya Nair", "Sofia Alvarez"]
+    assert mar_gcp["start_timestamp"] == "2023-03-14T10:42:00+00:00"
+    assert mar_gcp["end_timestamp"] == "2023-03-28T11:05:00+00:00"
     assert mar_gcp["source_ids"] == [
         "slack-2023-03-14-0042",
         "slack-2023-03-28-0045",
@@ -251,6 +256,21 @@ def test_summarise_graph_stores_community_nodes_and_covers_links_idempotently(
     summarise_module.summarise_graph(driver=driver, llm=llm)
     assert len(driver.communities) == 3
     assert len(driver.covers_links) == 4
+
+
+def test_summarise_graph_falls_back_when_llm_returns_empty_summary(
+    summarise_module,
+) -> None:
+    class BlankLLM:
+        def complete(self, prompt: str):
+            return types.SimpleNamespace(text="   ")
+
+    driver = InMemorySummaryDriver(_sample_graph_edges()[:2])
+    created = summarise_module.summarise_graph(driver=driver, llm=BlankLLM())
+
+    assert len(created) == 1
+    assert "Priya Nair" in created[0]["summary"]
+    assert "slack-2023-03-14-0042" in created[0]["summary"]
 
 
 def test_summarise_graph_dry_run_skips_writes(summarise_module) -> None:

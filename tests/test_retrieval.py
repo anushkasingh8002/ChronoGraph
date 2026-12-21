@@ -213,6 +213,7 @@ def test_all_intent_templates_filter_dates_end_with_order_by_and_pass_safety(
         "CALL db.labels() YIELD label RETURN label",
         "```cypher\nmatch (n) call apoc.export.json.all('out.json', {})\n```",
         "MATCH (n) RETURN n; DELETE n",
+        "LOAD CSV FROM 'file:///etc/passwd' AS row RETURN row",
     ],
 )
 def test_validate_cypher_rejects_unsafe_queries(
@@ -481,3 +482,24 @@ def test_retrieve_falls_back_to_raw_events_when_no_community_summaries_exist(
     assert len(results) == 2
     assert results[0]["source_id"] == "slack-2023-01-10-0001"
     assert results[1]["source_id"] == "slack-2023-02-10-0002"
+
+
+def test_retrieve_normalises_direct_intent_info_entities_and_uses_overlap_query(
+    retrieval_module,
+) -> None:
+    driver = FakeRetrievalDriver(rows=[])
+    retrieval_module.retrieve(
+        "Ignored when intent_info supplied",
+        driver=driver,
+        intent_info={
+            "intent": "why",
+            "entities": ["Google Cloud", "gcloud", "Amazon Web Services"],
+            "start_date": "2023-03-10",
+            "end_date": "2023-03-31",
+        },
+    )
+
+    _, params = driver.executed[-1]
+    assert params["entities"] == ["GCP", "AWS"]
+    assert "coalesce(c.end_timestamp, c.timestamp)" in retrieval_module.COMMUNITY_SUMMARY_QUERY
+    assert "coalesce(c.start_timestamp, c.timestamp)" in retrieval_module.COMMUNITY_SUMMARY_QUERY

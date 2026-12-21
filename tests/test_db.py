@@ -78,3 +78,25 @@ def test_get_driver_rejects_empty_uri(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(ValueError, match="NEO4J_URI"):
         db_mod.get_driver(uri="")
+
+    with pytest.raises(ValueError, match="NEO4J_URI"):
+        db_mod.get_driver(uri="   ")
+
+
+def test_get_readonly_driver_uses_readonly_creds_or_falls_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NEO4J_URI", "bolt://host:7687")
+    monkeypatch.setenv("NEO4J_USER", "neo4j_admin")
+    monkeypatch.setenv("NEO4J_PASSWORD", "admin_pw")
+    monkeypatch.delenv("NEO4J_READONLY_USER", raising=False)
+    monkeypatch.delenv("NEO4J_READONLY_PASSWORD", raising=False)
+
+    db_mod, driver_mock = _load_db_module(monkeypatch)
+    db_mod.get_readonly_driver()
+    driver_mock.assert_called_with("bolt://host:7687", auth=("neo4j_admin", "admin_pw"))
+
+    monkeypatch.setenv("NEO4J_READONLY_USER", "ro_user")
+    monkeypatch.setenv("NEO4J_READONLY_PASSWORD", "ro_pw")
+    db_mod.get_readonly_driver()
+    driver_mock.assert_called_with("bolt://host:7687", auth=("ro_user", "ro_pw"))

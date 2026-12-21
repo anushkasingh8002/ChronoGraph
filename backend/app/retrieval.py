@@ -42,7 +42,7 @@ FORBIDDEN_CYPHER_KEYWORDS: tuple[str, ...] = (
 )
 
 FORBIDDEN_CYPHER_RE = re.compile(
-    r"\b(" + "|".join(FORBIDDEN_CYPHER_KEYWORDS) + r")\b",
+    r"\b(?:" + "|".join(FORBIDDEN_CYPHER_KEYWORDS) + r"|LOAD\s+CSV)\b",
     re.IGNORECASE,
 )
 
@@ -169,8 +169,9 @@ def validate_cypher(cypher: str) -> str:
     # Check raw text first so fenced write queries cannot slip past.
     match = FORBIDDEN_CYPHER_RE.search(cypher)
     if match:
+        keyword = " ".join(match.group(0).split()).upper()
         raise UnsafeCypherError(
-            f"Unsafe Cypher keyword {match.group(1).upper()!r} is not allowed in read-only queries."
+            f"Unsafe Cypher keyword {keyword!r} is not allowed in read-only queries."
         )
 
     cleaned = _strip_code_fences(cypher)
@@ -287,8 +288,8 @@ def generate_cypher(
 COMMUNITY_SUMMARY_QUERY = """
 MATCH (c:Community)
 WHERE (size($entities) = 0 OR any(e IN $entities WHERE e IN coalesce(c.entities, []) OR coalesce(c.topic, '') CONTAINS e))
-  AND ($start_date IS NULL OR c.timestamp IS NULL OR c.timestamp >= datetime($start_date))
-  AND ($end_date IS NULL OR c.timestamp IS NULL OR c.timestamp <= datetime($end_date))
+  AND ($start_date IS NULL OR coalesce(c.end_timestamp, c.timestamp) IS NULL OR coalesce(c.end_timestamp, c.timestamp) >= datetime($start_date))
+  AND ($end_date IS NULL OR coalesce(c.start_timestamp, c.timestamp) IS NULL OR coalesce(c.start_timestamp, c.timestamp) <= datetime($end_date))
 OPTIONAL MATCH (c)-[:COVERS]->(d:Document)
 WITH c, collect(DISTINCT d.id) AS covered_ids
 RETURN c.timestamp AS timestamp,
@@ -296,8 +297,8 @@ RETURN c.timestamp AS timestamp,
        coalesce(c.technology, c.topic, 'Summary') AS technology,
        c.summary AS summary,
        CASE
-         WHEN size(covered_ids) > 0 THEN covered_ids
-         ELSE coalesce(c.source_ids, [])
+         WHEN size(coalesce(c.source_ids, [])) > 0 THEN c.source_ids
+         ELSE covered_ids
        END AS source_ids
 ORDER BY c.timestamp
 """.strip()
@@ -390,7 +391,13 @@ def retrieve(
             intent_key = "timeline"
         cypher = validate_cypher(INTENT_QUERIES[intent_key])
 
-    entities = list(resolved_intent.get("entities") or [])
+    entities: list[str] = []
+    seen_entities: set[str] = set()
+    for raw_entity in resolved_intent.get("entities") or []:
+        canonical = normalise(str(raw_entity))
+        if canonical and canonical not in seen_entities:
+            seen_entities.add(canonical)
+            entities.append(canonical)
     start_date = resolved_intent.get("start_date")
     end_date = resolved_intent.get("end_date")
     params = {

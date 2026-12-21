@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from datetime import date, datetime, time, timezone
+import logging
 from pathlib import Path
 import re
 import sys
@@ -36,8 +38,6 @@ from pipeline.validate.aliases import ALIASES, normalise
 if TYPE_CHECKING:
     from neo4j import Driver
 
-import logging
-
 logger = logging.getLogger(__name__)
 
 DEFAULT_CHAT_EVENT_LIMIT = 25
@@ -53,6 +53,16 @@ LLM_FAILURE_ANSWER = (
 DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ISO_DATETIME_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$"
+)
+_YEAR_RE = re.compile(r"\b(20\d{2})\b")
+_KNOWN_ENTITY_TERMS = sorted(
+    set(ALIASES.keys()) | set(ALIASES.values()),
+    key=len,
+    reverse=True,
+)
+_ENTITY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(r"\b" + re.escape(term) + r"\b", re.IGNORECASE), normalise(term))
+    for term in _KNOWN_ENTITY_TERMS
 )
 
 SOURCE_QUERY = """
@@ -272,15 +282,61 @@ app.add_middleware(
 )
 
 
-@app.get("/health", response_model=HealthResponse)
-def health(driver: Driver = Depends(get_db_driver)) -> HealthResponse | JSONResponse:
-    """Verify Neo4j read-only connectivity and return service status."""
+@contextmanager
+def _iter_override_cm(gen: Iterator[Any]) -> Iterator[Any]:
     try:
-        driver.verify_connectivity()
+        yield next(gen)
+    finally:
+        try:
+            next(gen)
+        except StopIteration:
+            pass
+
+
+def _neo4j_error_types() -> tuple[type[BaseException], ...]:
+    types: list[type[BaseException]] = [OSError, TimeoutError]
+    neo4j_mod = sys.modules.get("neo4j")
+    exceptions_mod = getattr(neo4j_mod, "exceptions", None)
+    neo4j_error = getattr(exceptions_mod, "Neo4jError", None)
+    if isinstance(neo4j_error, type) and issubclass(neo4j_error, BaseException):
+        types.append(neo4j_error)
+    return tuple(types)
+
+
+def _execute_read_or_503(driver: Driver, fn, *args: Any) -> Any:
+    try:
         with driver.session() as session:
-            ok = session.execute_read(_check_health_tx)
+            return session.execute_read(fn, *args)
+    except _neo4j_error_types() as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Neo4j unavailable: {exc}",
+        ) from exc
+
+
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse | JSONResponse:
+    """Verify Neo4j read-only connectivity and return service status."""
+    override = app.dependency_overrides.get(get_db_driver)
+    try:
+        if override is not None:
+            result = override()
+            driver_cm = (
+                _iter_override_cm(result)
+                if hasattr(result, "__next__")
+                else nullcontext(result)
+            )
+        else:
+            driver_cm = get_readonly_driver()
+
+        with driver_cm as driver:
+            driver.verify_connectivity()
+            with driver.session() as session:
+                ok = session.execute_read(_check_health_tx)
         if not ok:
             raise RuntimeError("Neo4j health query returned unexpected result.")
+    except AssertionError:
+        raise
     except Exception as exc:
         payload = HealthResponse(
             status="error",
@@ -298,8 +354,7 @@ def get_source(
     driver: Driver = Depends(get_db_driver),
 ) -> SourceResponse:
     """Return the original record metadata stored on a Neo4j Document node."""
-    with driver.session() as session:
-        row = session.execute_read(_fetch_source_tx, source_id)
+    row = _execute_read_or_503(driver, _fetch_source_tx, source_id)
 
     if row is None:
         raise HTTPException(status_code=404, detail=f"Source {source_id!r} not found.")
@@ -334,13 +389,13 @@ def get_subgraph(
     start_iso = start_dt.isoformat() if start_dt is not None else None
     end_iso = end_dt.isoformat() if end_dt is not None else None
 
-    with driver.session() as session:
-        rows = session.execute_read(
-            _fetch_subgraph_tx,
-            normalised_entities,
-            start_iso,
-            end_iso,
-        )
+    rows = _execute_read_or_503(
+        driver,
+        _fetch_subgraph_tx,
+        normalised_entities,
+        start_iso,
+        end_iso,
+    )
 
     rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
 
@@ -371,14 +426,6 @@ def get_subgraph(
     return SubgraphResponse(nodes=list(nodes_by_id.values()), edges=edges)
 
 
-_YEAR_RE = re.compile(r"\b(20\d{2})\b")
-_KNOWN_ENTITY_TERMS = sorted(
-    set(ALIASES.keys()) | set(ALIASES.values()),
-    key=len,
-    reverse=True,
-)
-
-
 def _fallback_intent(
     question: str,
     prev_context: SessionContext | None,
@@ -396,13 +443,10 @@ def _fallback_intent(
 
     entities: list[str] = []
     seen: set[str] = set()
-    for term in _KNOWN_ENTITY_TERMS:
-        pattern = re.compile(r"\b" + re.escape(term) + r"\b", re.IGNORECASE)
-        if pattern.search(question):
-            canonical = normalise(term)
-            if canonical and canonical not in seen:
-                seen.add(canonical)
-                entities.append(canonical)
+    for pattern, canonical in _ENTITY_PATTERNS:
+        if pattern.search(question) and canonical and canonical not in seen:
+            seen.add(canonical)
+            entities.append(canonical)
 
     if not entities and prev_context is not None:
         entities = list(prev_context.entities)
@@ -459,8 +503,10 @@ def _build_graph_from_events(events: list[dict[str, Any]]) -> SubgraphResponse:
     edges: list[SubgraphEdge] = []
 
     for event in events:
-        person = str(event["person"])
-        target = str(event["technology"])
+        person = str(event.get("person") or "").strip()
+        target = str(event.get("technology") or "").strip()
+        if not person or not target:
+            continue
         relation = str(event["relation"])
         target_type = (
             "Decision"
@@ -511,13 +557,19 @@ def chat(
         intent_llm=intent_llm,
     )
 
-    all_events = retrieve(
-        question,
-        driver=driver,
-        intent_info=intent_info,
-        use_community_summaries=False,
-        limit=event_limit + 1,
-    )
+    try:
+        all_events = retrieve(
+            question,
+            driver=driver,
+            intent_info=intent_info,
+            use_community_summaries=False,
+            limit=event_limit + 1,
+        )
+    except _neo4j_error_types() as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Neo4j unavailable: {exc}",
+        ) from exc
 
     is_large = len(all_events) > event_limit
     limited_events = all_events[:event_limit]

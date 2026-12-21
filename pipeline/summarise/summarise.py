@@ -55,14 +55,16 @@ SET c.topic = $technology,
     c.technology = $technology,
     c.entities = $entities,
     c.month = $month,
-    c.timestamp = datetime($timestamp),
+    c.timestamp = datetime($start_timestamp),
+    c.start_timestamp = datetime($start_timestamp),
+    c.end_timestamp = datetime($end_timestamp),
     c.summary = $summary,
     c.source_ids = $source_ids
 WITH c
 UNWIND $source_ids AS sid
 MERGE (d:Document {id: sid})
 MERGE (c)-[cov:COVERS {source_id: sid}]->(d)
-SET cov.timestamp = datetime($timestamp)
+SET cov.timestamp = datetime($start_timestamp)
 """.strip()
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -127,9 +129,10 @@ def group_edges_by_technology_and_month(
     for event in events:
         technology = str(event.get("technology") or "").strip()
         source_id = str(event.get("source_id") or "").strip()
-        if not technology or not source_id:
+        raw_ts = event.get("timestamp")
+        if not technology or not source_id or raw_ts is None:
             continue
-        dt = _parse_timestamp(event.get("timestamp"))
+        dt = _parse_timestamp(raw_ts)
         month = dt.astimezone(timezone.utc).strftime("%Y-%m")
         buckets[(technology, month)].append(
             {
@@ -183,12 +186,25 @@ def _write_communities_tx(tx, communities: Sequence[Mapping[str, Any]]) -> None:
             UPSERT_COMMUNITY_QUERY,
             community_id=item["community_id"],
             technology=item["technology"],
-            entities=[item["technology"]],
+            entities=item["entities"],
             month=item["month"],
-            timestamp=item["timestamp"],
+            start_timestamp=item["start_timestamp"],
+            end_timestamp=item["end_timestamp"],
             summary=item["summary"],
             source_ids=item["source_ids"],
         )
+
+
+def _fallback_cluster_summary(
+    technology: str,
+    month: str,
+    events: Sequence[Mapping[str, Any]],
+) -> str:
+    parts = [
+        f"{e['person']} ({e['relation']} {technology}) [{e['source_id']}]"
+        for e in events
+    ]
+    return f"In {month} for {technology}: " + "; ".join(parts) + "."
 
 
 def summarise_graph(
@@ -216,21 +232,39 @@ def summarise_graph(
         for (technology, month), group_events in grouped.items():
             prompt = build_summary_prompt(technology, month, group_events)
             summary_text = _call_summary_llm(active_llm, prompt)
+            if not summary_text:
+                logger.warning(
+                    "Empty summary returned for (%s, %s); using deterministic fallback.",
+                    technology,
+                    month,
+                )
+                summary_text = _fallback_cluster_summary(technology, month, group_events)
 
             seen_ids: set[str] = set()
             source_ids: list[str] = []
+            seen_entities: set[str] = {technology}
+            entities: list[str] = [technology]
             for ev in group_events:
                 sid = ev["source_id"]
                 if sid not in seen_ids:
                     seen_ids.add(sid)
                     source_ids.append(sid)
+                person = str(ev.get("person") or "").strip()
+                if person and person not in seen_entities:
+                    seen_entities.add(person)
+                    entities.append(person)
 
+            start_ts = _serialise_timestamp(group_events[0]["timestamp"])
+            end_ts = _serialise_timestamp(group_events[-1]["timestamp"])
             communities.append(
                 {
                     "community_id": _make_community_id(technology, month),
                     "technology": technology,
+                    "entities": entities,
                     "month": month,
-                    "timestamp": _serialise_timestamp(group_events[0]["timestamp"]),
+                    "timestamp": start_ts,
+                    "start_timestamp": start_ts,
+                    "end_timestamp": end_ts,
                     "summary": summary_text,
                     "source_ids": source_ids,
                 }

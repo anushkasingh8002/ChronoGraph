@@ -15,7 +15,8 @@ def _build_driver(
     readonly: bool,
 ) -> Driver:
     current = load_settings()
-    resolved_uri = current.neo4j_uri if uri is None else uri
+    raw_uri = current.neo4j_uri if uri is None else uri
+    resolved_uri = raw_uri.strip() if isinstance(raw_uri, str) else ""
     default_user = (
         current.neo4j_readonly_user if readonly else current.neo4j_user
     )
