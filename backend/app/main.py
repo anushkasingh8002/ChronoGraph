@@ -12,18 +12,43 @@ from typing import TYPE_CHECKING, Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from backend.app.memory import SessionContext, SessionMemory, session_memory
+from backend.app.narrative import (
+    check_citations,
+    extract_citations,
+    generate_narrative,
+)
+from backend.app.retrieval import (
+    detect_intent,
+    fetch_community_summaries,
+    retrieve,
+)
 from backend.app.timestamps import serialise_timestamp, timestamp_sort_key
 from db import get_readonly_driver
-from pipeline.validate.aliases import normalise
+from pipeline.validate.aliases import ALIASES, normalise
 
 if TYPE_CHECKING:
     from neo4j import Driver
+
+import logging
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_CHAT_EVENT_LIMIT = 25
+EMPTY_RESULTS_ANSWER = (
+    "No matching events were found for your question. "
+    "Try widening the date range or specifying another entity."
+)
+LLM_FAILURE_ANSWER = (
+    "Unable to generate a narrative because the LLM service failed; "
+    "returning the retrieved timeline events directly."
+)
 
 DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ISO_DATETIME_RE = re.compile(
@@ -99,10 +124,57 @@ class SubgraphResponse(BaseModel):
     edges: list[SubgraphEdge]
 
 
+class ChatRequest(BaseModel):
+    """Request body for POST /chat."""
+
+    question: str = Field(..., min_length=1)
+    session_id: str = Field(default="default", min_length=1)
+
+
+class ChatEvent(BaseModel):
+    """Single chronological event returned in a /chat response."""
+
+    timestamp: str
+    person: str
+    relation: str
+    technology: str
+    source_id: str
+
+
+class ChatResponse(BaseModel):
+    """Response payload for POST /chat."""
+
+    answer: str
+    events: list[ChatEvent]
+    graph: SubgraphResponse
+    citations: list[str]
+    invalid_citations: list[str]
+
+
 def get_db_driver() -> Iterator[Driver]:
     """Yield a read-only Neo4j driver for the duration of a request."""
     with get_readonly_driver() as driver:
         yield driver
+
+
+def get_session_memory() -> SessionMemory:
+    """Provide the in-memory session store dependency."""
+    return session_memory
+
+
+def get_intent_llm() -> Any | None:
+    """Optional dependency hook for overriding the intent detection LLM."""
+    return None
+
+
+def get_narrative_llm() -> Any | None:
+    """Optional dependency hook for overriding the narrative generation LLM."""
+    return None
+
+
+def get_chat_event_limit() -> int:
+    """Max events returned in /chat before truncation/community compression."""
+    return DEFAULT_CHAT_EVENT_LIMIT
 
 
 def _parse_query_boundary(value: str | None, *, is_end: bool) -> datetime | None:
@@ -297,3 +369,223 @@ def get_subgraph(
         )
 
     return SubgraphResponse(nodes=list(nodes_by_id.values()), edges=edges)
+
+
+_YEAR_RE = re.compile(r"\b(20\d{2})\b")
+_KNOWN_ENTITY_TERMS = sorted(
+    set(ALIASES.keys()) | set(ALIASES.values()),
+    key=len,
+    reverse=True,
+)
+
+
+def _fallback_intent(
+    question: str,
+    prev_context: SessionContext | None,
+) -> dict[str, Any]:
+    """Derive a best-effort intent without an LLM when intent detection fails."""
+    lowered = question.lower()
+    if "who" in lowered:
+        intent = "who"
+    elif "why" in lowered:
+        intent = "why"
+    elif "summar" in lowered:
+        intent = "summary"
+    else:
+        intent = "timeline"
+
+    entities: list[str] = []
+    seen: set[str] = set()
+    for term in _KNOWN_ENTITY_TERMS:
+        pattern = re.compile(r"\b" + re.escape(term) + r"\b", re.IGNORECASE)
+        if pattern.search(question):
+            canonical = normalise(term)
+            if canonical and canonical not in seen:
+                seen.add(canonical)
+                entities.append(canonical)
+
+    if not entities and prev_context is not None:
+        entities = list(prev_context.entities)
+
+    years = sorted(_YEAR_RE.findall(question))
+    if years:
+        start_date: str | None = f"{years[0]}-01-01"
+        end_date: str | None = f"{years[-1]}-12-31"
+    elif prev_context is not None:
+        start_date = prev_context.start_date
+        end_date = prev_context.end_date
+    else:
+        start_date = None
+        end_date = None
+
+    return {
+        "intent": intent,
+        "entities": entities,
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+
+
+def _resolve_chat_intent(
+    question: str,
+    prev_context: SessionContext | None,
+    *,
+    intent_llm: Any | None,
+) -> tuple[dict[str, Any], bool]:
+    """Detect intent and apply stored session context for follow-up questions."""
+    try:
+        intent_info = detect_intent(question, llm=intent_llm)
+    except Exception as exc:
+        logger.warning("Intent LLM failed (%s); falling back to heuristic/session context", exc)
+        return _fallback_intent(question, prev_context), True
+
+    if not intent_info.get("entities") and prev_context is not None and prev_context.entities:
+        intent_info["entities"] = list(prev_context.entities)
+
+    if (
+        intent_info.get("start_date") is None
+        and intent_info.get("end_date") is None
+        and prev_context is not None
+    ):
+        intent_info["start_date"] = prev_context.start_date
+        intent_info["end_date"] = prev_context.end_date
+
+    return intent_info, False
+
+
+def _build_graph_from_events(events: list[dict[str, Any]]) -> SubgraphResponse:
+    """Build a deduplicated {nodes, edges} SubgraphResponse from ordered events."""
+    nodes_by_id: dict[str, SubgraphNode] = {}
+    edges: list[SubgraphEdge] = []
+
+    for event in events:
+        person = str(event["person"])
+        target = str(event["technology"])
+        relation = str(event["relation"])
+        target_type = (
+            "Decision"
+            if relation in ("PROPOSED", "APPROVED") or target.startswith("ADR-")
+            else "Technology"
+        )
+        person_type = "Team" if person == "Platform" else "Person"
+
+        if person not in nodes_by_id:
+            nodes_by_id[person] = SubgraphNode(id=person, label=person, type=person_type)
+        if target not in nodes_by_id:
+            nodes_by_id[target] = SubgraphNode(id=target, label=target, type=target_type)
+
+        edges.append(
+            SubgraphEdge(
+                source=person,
+                target=target,
+                relation=relation,
+                timestamp=str(event["timestamp"]),
+                source_id=event.get("source_id"),
+            )
+        )
+
+    return SubgraphResponse(nodes=list(nodes_by_id.values()), edges=edges)
+
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(
+    request: ChatRequest,
+    driver: Driver = Depends(get_db_driver),
+    memory: SessionMemory = Depends(get_session_memory),
+    intent_llm: Any | None = Depends(get_intent_llm),
+    narrative_llm: Any | None = Depends(get_narrative_llm),
+    event_limit: int = Depends(get_chat_event_limit),
+) -> ChatResponse:
+    """Answer a timeline/forensic question with citations, subgraph, and session memory."""
+    question = request.question.strip()
+    session_id = request.session_id.strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="question must not be empty.")
+    if not session_id:
+        raise HTTPException(status_code=422, detail="session_id must not be empty.")
+
+    prev_context = memory.get(session_id)
+    intent_info, intent_llm_failed = _resolve_chat_intent(
+        question,
+        prev_context,
+        intent_llm=intent_llm,
+    )
+
+    all_events = retrieve(
+        question,
+        driver=driver,
+        intent_info=intent_info,
+        use_community_summaries=False,
+        limit=event_limit + 1,
+    )
+
+    is_large = len(all_events) > event_limit
+    limited_events = all_events[:event_limit]
+
+    memory.save(
+        session_id,
+        entities=intent_info["entities"],
+        start_date=intent_info["start_date"],
+        end_date=intent_info["end_date"],
+        events=limited_events,
+    )
+
+    if not limited_events:
+        return ChatResponse(
+            answer=EMPTY_RESULTS_ANSWER,
+            events=[],
+            graph=SubgraphResponse(nodes=[], edges=[]),
+            citations=[],
+            invalid_citations=[],
+        )
+
+    graph = _build_graph_from_events(limited_events)
+
+    if intent_llm_failed:
+        return ChatResponse(
+            answer=LLM_FAILURE_ANSWER,
+            events=[ChatEvent(**event) for event in limited_events],
+            graph=graph,
+            citations=[],
+            invalid_citations=[],
+        )
+
+    narrative_input = limited_events
+    citation_reference_events: list[dict[str, Any]] = list(limited_events)
+    if is_large:
+        try:
+            summaries = fetch_community_summaries(
+                intent_info["entities"],
+                intent_info["start_date"],
+                intent_info["end_date"],
+                driver=driver,
+            )
+        except Exception as exc:
+            logger.warning("Failed to fetch community summaries: %s", exc)
+            summaries = []
+        if summaries:
+            narrative_input = summaries
+            citation_reference_events.extend(summaries)
+
+    try:
+        answer = generate_narrative(question, narrative_input, llm=narrative_llm)
+    except Exception as exc:
+        logger.warning("Narrative LLM failed (%s); returning retrieved events only", exc)
+        return ChatResponse(
+            answer=LLM_FAILURE_ANSWER,
+            events=[ChatEvent(**event) for event in limited_events],
+            graph=graph,
+            citations=[],
+            invalid_citations=[],
+        )
+
+    citations = extract_citations(answer)
+    invalid_citations = check_citations(answer, citation_reference_events)
+
+    return ChatResponse(
+        answer=answer,
+        events=[ChatEvent(**event) for event in limited_events],
+        graph=graph,
+        citations=citations,
+        invalid_citations=invalid_citations,
+    )

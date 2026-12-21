@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 DEFAULT_RESULT_LIMIT = 100
+DEFAULT_SUMMARY_THRESHOLD = 25
 
 ALLOWED_INTENTS: tuple[str, ...] = ("why", "who", "timeline", "summary")
 
@@ -283,6 +284,25 @@ def generate_cypher(
     return validate_cypher(generated)
 
 
+COMMUNITY_SUMMARY_QUERY = """
+MATCH (c:Community)
+WHERE (size($entities) = 0 OR any(e IN $entities WHERE e IN coalesce(c.entities, []) OR coalesce(c.topic, '') CONTAINS e))
+  AND ($start_date IS NULL OR c.timestamp IS NULL OR c.timestamp >= datetime($start_date))
+  AND ($end_date IS NULL OR c.timestamp IS NULL OR c.timestamp <= datetime($end_date))
+OPTIONAL MATCH (c)-[:COVERS]->(d:Document)
+WITH c, collect(DISTINCT d.id) AS covered_ids
+RETURN c.timestamp AS timestamp,
+       coalesce(c.topic, 'Summary') AS topic,
+       coalesce(c.technology, c.topic, 'Summary') AS technology,
+       c.summary AS summary,
+       CASE
+         WHEN size(covered_ids) > 0 THEN covered_ids
+         ELSE coalesce(c.source_ids, [])
+       END AS source_ids
+ORDER BY c.timestamp
+""".strip()
+
+
 def _run_read_cypher(
     tx,
     query: str,
@@ -292,30 +312,91 @@ def _run_read_cypher(
     return [dict(row) for row in result]
 
 
+def fetch_community_summaries(
+    entities: list[str],
+    start_date: str | None = None,
+    end_date: str | None = None,
+    *,
+    driver: Driver | None = None,
+    database: str | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch stored Community node summaries from Neo4j if available."""
+    cypher = validate_cypher(COMMUNITY_SUMMARY_QUERY)
+    params = {
+        "entities": list(entities),
+        "start_date": _to_neo4j_datetime_param(start_date, is_end=False),
+        "end_date": _to_neo4j_datetime_param(end_date, is_end=True),
+    }
+    driver_ctx = nullcontext(driver) if driver is not None else get_readonly_driver()
+    with driver_ctx as active_driver:
+        with active_driver.session(database=database) as session:
+            rows = session.execute_read(_run_read_cypher, cypher, params)
+
+    rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
+    summaries: list[dict[str, Any]] = []
+    for row in rows:
+        summary_text = str(row.get("summary") or "").strip()
+        if not summary_text:
+            continue
+        source_ids = [str(s) for s in (row.get("source_ids") or []) if str(s).strip()]
+        tech = str(
+            row.get("technology")
+            or row.get("topic")
+            or (", ".join(entities) if entities else "Summary")
+        )
+        summaries.append(
+            {
+                "timestamp": serialise_timestamp(row.get("timestamp")) or "",
+                "person": str(row.get("topic") or "Community"),
+                "relation": "SUMMARISED",
+                "technology": tech,
+                "source_id": source_ids[0] if source_ids else "",
+                "source_ids": source_ids,
+                "summary": summary_text,
+            }
+        )
+    return summaries
+
+
 def retrieve(
     question: str,
     *,
     llm: Any | None = None,
     driver: Driver | None = None,
+    intent_info: Mapping[str, Any] | None = None,
     use_text_to_cypher: bool = False,
+    use_community_summaries: bool = True,
+    summary_threshold: int = DEFAULT_SUMMARY_THRESHOLD,
     limit: int = DEFAULT_RESULT_LIMIT,
     database: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Retrieve chronologically ordered events matching the user's question."""
+    """Retrieve chronologically ordered events (or community summaries when > N match)."""
     if limit <= 0:
         raise ValueError("limit must be positive.")
+    if summary_threshold <= 0:
+        raise ValueError("summary_threshold must be positive.")
 
-    intent_info = detect_intent(question, llm=llm)
+    resolved_intent = (
+        dict(intent_info)
+        if intent_info is not None
+        else detect_intent(question, llm=llm)
+    )
 
     if use_text_to_cypher:
-        cypher = generate_cypher(question, intent_info=intent_info, llm=llm)
+        cypher = generate_cypher(question, intent_info=resolved_intent, llm=llm)
     else:
-        cypher = validate_cypher(INTENT_QUERIES[intent_info["intent"]])
+        intent_key = str(resolved_intent.get("intent", "timeline"))
+        if intent_key not in INTENT_QUERIES:
+            intent_key = "timeline"
+        cypher = validate_cypher(INTENT_QUERIES[intent_key])
 
+    entities = list(resolved_intent.get("entities") or [])
+    start_date = resolved_intent.get("start_date")
+    end_date = resolved_intent.get("end_date")
     params = {
-        "entities": intent_info["entities"],
-        "start_date": _to_neo4j_datetime_param(intent_info["start_date"], is_end=False),
-        "end_date": _to_neo4j_datetime_param(intent_info["end_date"], is_end=True),
+        "entities": entities,
+        "start_date": _to_neo4j_datetime_param(start_date, is_end=False),
+        "end_date": _to_neo4j_datetime_param(end_date, is_end=True),
     }
 
     driver_ctx = nullcontext(driver) if driver is not None else get_readonly_driver()
@@ -323,7 +404,18 @@ def retrieve(
         with active_driver.session(database=database) as session:
             rows = session.execute_read(_run_read_cypher, cypher, params)
 
-    rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
+        rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
+
+        if use_community_summaries and len(rows) > summary_threshold:
+            summaries = fetch_community_summaries(
+                entities,
+                start_date,
+                end_date,
+                driver=active_driver,
+                database=database,
+            )
+            if summaries:
+                return summaries[:limit]
 
     events: list[dict[str, Any]] = []
     for row in rows[:limit]:

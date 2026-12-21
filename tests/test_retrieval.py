@@ -40,6 +40,9 @@ class FakeReadTransaction:
 
     def run(self, query: str, **params: Any) -> FakeResult:
         self._driver.executed.append((query, params))
+        if "MATCH (c:Community)" in query:
+            return FakeResult(self._driver.communities)
+
         entities = set(params.get("entities") or [])
         start = (
             datetime.fromisoformat(params["start_date"])
@@ -84,8 +87,13 @@ class FakeReadSession:
 
 
 class FakeRetrievalDriver:
-    def __init__(self, rows: list[dict[str, Any]]) -> None:
+    def __init__(
+        self,
+        rows: list[dict[str, Any]],
+        communities: list[dict[str, Any]] | None = None,
+    ) -> None:
         self.rows = rows
+        self.communities = communities or []
         self.executed: list[tuple[str, dict[str, Any]]] = []
         self.closed = False
 
@@ -368,3 +376,108 @@ def test_retrieve_uses_readonly_driver_when_none_passed(
 
     assert events == []
     assert managed_driver.closed
+
+
+def test_retrieve_uses_community_summaries_when_more_than_n_events_match(
+    retrieval_module,
+) -> None:
+    llm = ScriptedChatLLM(
+        [
+            json.dumps(
+                {
+                    "intent": "timeline",
+                    "entities": ["GCP"],
+                    "start_date": "2023-01-01",
+                    "end_date": "2023-12-31",
+                }
+            )
+        ]
+    )
+    raw_rows = [
+        {
+            "timestamp": FakeNeo4jDateTime(
+                datetime(2023, m, 10, 10, 0, tzinfo=timezone.utc)
+            ),
+            "person": "Priya Nair",
+            "relation": "ADVOCATED_FOR",
+            "technology": "GCP",
+            "source_id": f"slack-2023-{m:02d}-10-000{m}",
+        }
+        for m in range(1, 5)
+    ]
+    communities = [
+        {
+            "timestamp": FakeNeo4jDateTime(
+                datetime(2023, 1, 10, 10, 0, tzinfo=timezone.utc)
+            ),
+            "topic": "GCP",
+            "technology": "GCP",
+            "summary": "Priya Nair and Arjun Mehta evaluated GCP in Q1-Q2 2023.",
+            "source_ids": [
+                "slack-2023-01-10-0001",
+                "slack-2023-02-10-0002",
+                "slack-2023-03-10-0003",
+                "slack-2023-04-10-0004",
+            ],
+        }
+    ]
+    driver = FakeRetrievalDriver(rows=raw_rows, communities=communities)
+
+    results = retrieval_module.retrieve(
+        "Give me the GCP timeline in 2023",
+        llm=llm,
+        driver=driver,
+        summary_threshold=2,
+    )
+
+    assert len(results) == 1
+    assert results[0]["relation"] == "SUMMARISED"
+    assert results[0]["summary"] == "Priya Nair and Arjun Mehta evaluated GCP in Q1-Q2 2023."
+    assert results[0]["source_ids"] == [
+        "slack-2023-01-10-0001",
+        "slack-2023-02-10-0002",
+        "slack-2023-03-10-0003",
+        "slack-2023-04-10-0004",
+    ]
+
+
+def test_retrieve_falls_back_to_raw_events_when_no_community_summaries_exist(
+    retrieval_module,
+) -> None:
+    llm = ScriptedChatLLM(
+        [
+            json.dumps(
+                {
+                    "intent": "timeline",
+                    "entities": ["GCP"],
+                    "start_date": "2023-01-01",
+                    "end_date": "2023-12-31",
+                }
+            )
+        ]
+    )
+    raw_rows = [
+        {
+            "timestamp": FakeNeo4jDateTime(
+                datetime(2023, m, 10, 10, 0, tzinfo=timezone.utc)
+            ),
+            "person": "Arjun Mehta",
+            "relation": "ADVOCATED_FOR",
+            "technology": "GCP",
+            "source_id": f"slack-2023-{m:02d}-10-000{m}",
+        }
+        for m in range(1, 5)
+    ]
+    driver = FakeRetrievalDriver(rows=raw_rows, communities=[])
+
+    results = retrieval_module.retrieve(
+        "Give me the GCP timeline in 2023",
+        llm=llm,
+        driver=driver,
+        summary_threshold=2,
+        limit=2,
+    )
+
+    assert len(results) == 2
+    assert results[0]["source_id"] == "slack-2023-01-10-0001"
+    assert results[1]["source_id"] == "slack-2023-02-10-0002"

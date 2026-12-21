@@ -145,21 +145,45 @@ class FakeReadDriver:
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    """Import backend.app.main, stubbing neo4j only if not installed."""
-    stubbed = False
+    """Import backend.app.main, stubbing neo4j and langchain_openai only if absent."""
+    stubbed_neo4j = False
+    stubbed_lc = False
     driver_factory = MagicMock(name="GraphDatabase.driver")
 
     if importlib.util.find_spec("neo4j") is None:
-        stubbed = True
+        stubbed_neo4j = True
         fake_neo4j = types.ModuleType("neo4j")
         fake_neo4j.Driver = object
         fake_neo4j.GraphDatabase = types.SimpleNamespace(driver=driver_factory)
         monkeypatch.setitem(sys.modules, "neo4j", fake_neo4j)
-        for mod_name in ("backend.app.main", "db"):
+
+    if importlib.util.find_spec("langchain_openai") is None:
+        stubbed_lc = True
+        fake_lc_openai = types.ModuleType("langchain_openai")
+
+        class FakeChatOpenAI:
+            def __init__(self, **kwargs: Any) -> None:
+                self.kwargs = kwargs
+
+            def invoke(self, prompt: str):
+                return types.SimpleNamespace(content="{}")
+
+        fake_lc_openai.ChatOpenAI = FakeChatOpenAI
+        monkeypatch.setitem(sys.modules, "langchain_openai", fake_lc_openai)
+
+    reset_mods = (
+        "backend.app.main",
+        "backend.app.retrieval",
+        "backend.app.narrative",
+        "backend.app.llm",
+        "db",
+    )
+    if stubbed_neo4j or stubbed_lc:
+        for mod_name in reset_mods:
             sys.modules.pop(mod_name, None)
 
     main_mod = importlib.import_module("backend.app.main")
-    if not stubbed:
+    if not stubbed_neo4j:
         db_mod = importlib.import_module("db")
         monkeypatch.setattr(db_mod.GraphDatabase, "driver", driver_factory)
 
@@ -167,8 +191,8 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
         yield main_mod, driver_factory
     finally:
         main_mod.app.dependency_overrides.clear()
-        if stubbed:
-            for mod_name in ("backend.app.main", "db"):
+        if stubbed_neo4j or stubbed_lc:
+            for mod_name in reset_mods:
                 sys.modules.pop(mod_name, None)
 
 

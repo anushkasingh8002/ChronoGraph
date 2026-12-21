@@ -192,3 +192,30 @@ def test_check_citations_validates_against_events_and_returns_invalid_ids(
         "git-9999-04-01-9999",
         "jira-fake-0001",
     ]
+
+
+def test_check_citations_validates_community_summary_source_ids(
+    narrative_module,
+) -> None:
+    mod, _ = narrative_module
+    community_events = [
+        {
+            "timestamp": "2023-03-14T10:42:00Z",
+            "person": "GCP",
+            "relation": "SUMMARISED",
+            "technology": "GCP",
+            "source_id": "slack-2023-03-14-0042",
+            "source_ids": ["slack-2023-03-14-0042", "slack-2023-03-28-0045"],
+            "summary": "Priya raised egress pricing and Sofia obtained CDN discounts.",
+        }
+    ]
+
+    prompt = mod.build_narrative_prompt("Summarise March 2023", community_events)
+    assert "slack-2023-03-28-0045" in prompt
+
+    answer = (
+        "Priya raised egress concerns [slack-2023-03-14-0042]. "
+        "Sofia secured a Cloud CDN discount [slack-2023-03-28-0045]. "
+        "Unverified claim [slack-fake-1]."
+    )
+    assert mod.check_citations(answer, community_events) == ["slack-fake-1"]

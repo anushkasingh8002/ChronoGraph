@@ -55,8 +55,16 @@ def _format_event_line(event: Mapping[str, Any]) -> str:
     person = str(event.get("person") or "Unknown")
     relation = str(event.get("relation") or "RELATED_TO")
     technology = str(event.get("technology") or "Unknown")
-    source_id = str(event.get("source_id") or "unknown-source")
-    base = f"- [{source_id}] {timestamp} | {person} {relation} {technology}"
+    source_ids = [
+        str(item).strip()
+        for item in (event.get("source_ids") or [])
+        if item is not None and str(item).strip()
+    ]
+    source_id = str(
+        event.get("source_id") or (source_ids[0] if source_ids else "unknown-source")
+    )
+    tag = ", ".join(source_ids) if source_ids else source_id
+    base = f"- [{tag}] {timestamp} | {person} {relation} {technology}"
     detail = event.get("summary") or event.get("text")
     if detail:
         return f"{base} ({detail})"
@@ -121,10 +129,13 @@ def check_citations(
     events: Iterable[Mapping[str, Any]],
 ) -> list[str]:
     """Return any cited [source_id] tags in answer that do not exist in events."""
-    valid_ids = {
-        str(event.get("source_id")).strip()
-        for event in events
-        if event.get("source_id") is not None and str(event.get("source_id")).strip()
-    }
+    valid_ids: set[str] = set()
+    for event in events:
+        sid = event.get("source_id")
+        if sid is not None and str(sid).strip():
+            valid_ids.add(str(sid).strip())
+        for covered_id in event.get("source_ids") or ():
+            if covered_id is not None and str(covered_id).strip():
+                valid_ids.add(str(covered_id).strip())
     cited = extract_citations(answer)
     return [source_id for source_id in cited if source_id not in valid_ids]
