@@ -15,7 +15,7 @@ from pipeline.extract.run_extraction import (
     DEFAULT_OUTPUT_PATH as DEFAULT_RAW_OUTPUT_PATH,
     run_extraction,
 )
-from pipeline.load.loader import load_triples
+from pipeline.load.loader import load_triples, sync_documents
 from pipeline.load.schema import ensure_schema
 from pipeline.validate.validate import (
     DEFAULT_CLEAN_PATH as DEFAULT_CLEAN_OUTPUT_PATH,
@@ -81,6 +81,7 @@ def run_pipeline(
         ensure_schema(driver=driver, database=database)
 
     load_result = load_triples(valid_triples, driver=driver, database=database)
+    sync_documents(mock_dir, driver=driver, database=database)
 
     summary = PipelineSummary(
         records_processed=extraction.records_processed,

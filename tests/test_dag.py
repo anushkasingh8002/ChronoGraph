@@ -283,6 +283,7 @@ def test_dag_tasks_execute_sequentially_ingest_extract_load(
     loaded_count = dag_module.load(
         raw_triples_path=raw_file,
         clean_triples_path=clean_file,
+        staged_records_path=staged_file,
         driver=driver,
     )
     assert loaded_count == 3
@@ -290,6 +291,11 @@ def test_dag_tasks_execute_sequentially_ingest_extract_load(
     assert ("Technology", "name", "GCP") in store.nodes
     assert ("Technology", "name", "Cloud SQL") in store.nodes
     assert ("Decision", "id", "ADR-2023-06") in store.nodes
+    jira_doc = store.nodes[("Document", "id", "jira-2023-06-08-0022")]
+    assert jira_doc["author"] == "Sofia Alvarez"
+    assert jira_doc["text"] == "Execute approved ADR-2023-06 migration."
+    assert jira_doc["url"] == "https://example.atlassian.net/browse/INFRA-200"
+    assert jira_doc["source"] == "jira"
 
 
 def test_ingest_rejects_invalid_mock_dataset(dag_module, tmp_path: Path) -> None:

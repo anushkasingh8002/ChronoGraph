@@ -6,6 +6,8 @@ from collections.abc import Iterable, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from db import get_driver
@@ -22,6 +24,28 @@ REQUIRED_TRIPLE_FIELDS: tuple[str, ...] = (
     "object_type",
     "timestamp",
     "source_id",
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MOCK_DIR = PROJECT_ROOT / "data" / "mock"
+DEFAULT_STAGED_RECORDS_PATH = PROJECT_ROOT / "data" / "staged" / "records.json"
+
+REQUIRED_DOCUMENT_FIELDS: tuple[str, ...] = (
+    "id",
+    "source",
+    "author",
+    "timestamp",
+    "url",
+    "text",
+)
+
+SYNC_DOCUMENT_QUERY = (
+    "MERGE (doc:Document {id: $id})\n"
+    "SET doc.author = $author,\n"
+    "    doc.text = $text,\n"
+    "    doc.url = $url,\n"
+    "    doc.source = $source,\n"
+    "    doc.timestamp = datetime($timestamp)"
 )
 
 NODE_KEY_PROPERTY: dict[str, str] = {
@@ -166,3 +190,81 @@ def load_triples(
         triples_loaded=len(prepared),
         documents_seen=len(unique_sources),
     )
+
+
+def _read_json_record_list(file_path: Path) -> list[dict[str, Any]]:
+    payload = json.loads(file_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise ValueError(f"{file_path} must contain a top-level JSON list.")
+    return [dict(item) for item in payload]
+
+
+def _resolve_document_records(
+    records: Iterable[Mapping[str, Any]] | Path | str | None,
+) -> list[Mapping[str, Any]]:
+    """Resolve source records from an iterable, staged JSON file, or mock directory."""
+    if records is None:
+        if DEFAULT_STAGED_RECORDS_PATH.is_file():
+            return _read_json_record_list(DEFAULT_STAGED_RECORDS_PATH)
+        source_path: Path = DEFAULT_MOCK_DIR
+    elif isinstance(records, (Path, str)):
+        source_path = Path(records)
+    else:
+        return list(records)
+
+    if source_path.is_file():
+        return _read_json_record_list(source_path)
+
+    if source_path.is_dir():
+        json_files = sorted(source_path.glob("*.json"))
+        if not json_files:
+            raise FileNotFoundError(
+                f"No JSON files found in document source directory: {source_path}"
+            )
+        loaded: list[Mapping[str, Any]] = []
+        for json_file in json_files:
+            loaded.extend(_read_json_record_list(json_file))
+        return loaded
+
+    raise FileNotFoundError(f"Document source path does not exist: {source_path}")
+
+
+def _prepare_document_params(record: Mapping[str, Any]) -> dict[str, str]:
+    """Validate one source record and build Neo4j parameters for Document MERGE."""
+    if not isinstance(record, Mapping):
+        raise ValueError(f"Document record must be a mapping, got {type(record).__name__}.")
+    missing = [field for field in REQUIRED_DOCUMENT_FIELDS if field not in record]
+    if missing:
+        raise ValueError(f"Document record missing required fields: {missing}")
+
+    return {
+        "id": _require_non_empty_str(record, "id"),
+        "source": _require_non_empty_str(record, "source"),
+        "author": _require_non_empty_str(record, "author"),
+        "url": _require_non_empty_str(record, "url"),
+        "text": _require_non_empty_str(record, "text"),
+        "timestamp": _normalise_timestamp(record["timestamp"]),
+    }
+
+
+def sync_documents(
+    records: Iterable[Mapping[str, Any]] | Path | str | None = None,
+    *,
+    driver: Driver | None = None,
+    database: str | None = None,
+) -> int:
+    """MERGE Document nodes with full metadata from mock/staged records into Neo4j."""
+    resolved_records = _resolve_document_records(records)
+    prepared = [
+        (SYNC_DOCUMENT_QUERY, _prepare_document_params(record))
+        for record in resolved_records
+    ]
+    if not prepared:
+        return 0
+
+    driver_ctx = nullcontext(driver) if driver is not None else get_driver()
+    with driver_ctx as active_driver:
+        with active_driver.session(database=database) as session:
+            session.execute_write(_write_batch, prepared)
+
+    return len(prepared)

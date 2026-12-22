@@ -196,6 +196,11 @@ def test_run_pipeline_extract_validate_load_and_prints_counts(
     assert ("Technology", "name", "gcloud") not in store.nodes
     assert ("Document", "id", "slack-2023-03-14-0042") in store.nodes
     assert ("Document", "id", "slack-2023-05-05-0052") in store.nodes
+    doc_node = store.nodes[("Document", "id", "slack-2023-03-14-0042")]
+    assert doc_node["author"] == "Priya Nair"
+    assert doc_node["text"] == "I am worried Google Cloud egress pricing will hurt us."
+    assert doc_node["url"] == "https://example.slack.com/archives/C01/p1"
+    assert doc_node["source"] == "slack"
 
     clean_saved = json.loads(clean_out.read_text(encoding="utf-8"))
     assert len(clean_saved) == 2

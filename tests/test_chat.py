@@ -488,3 +488,175 @@ def test_chat_limits_large_results_and_uses_community_summaries_when_available(
     assert "Arjun consistently advocated for GCP across Q1 and Q2." in narrative_llm.prompts[0]
     assert body["citations"] == ["slack-2023-04-0004"]
     assert body["invalid_citations"] == []
+
+
+def test_session_memory_expires_entries_after_ttl() -> None:
+    clock = [100.0]
+    store = SessionMemory(ttl_seconds=60.0, time_fn=lambda: clock[0])
+    store.save(
+        "s-ttl",
+        entities=["GCP"],
+        start_date="2023-01-01",
+        end_date="2023-12-31",
+        events=[{"source_id": "slack-1"}],
+    )
+
+    clock[0] = 159.9
+    assert store.get("s-ttl") is not None
+
+    clock[0] = 160.0
+    assert store.get("s-ttl") is None
+
+    # Saving another session sweeps any remaining expired sessions cleanly
+    store.save("s-old", entities=["AWS"], events=[])
+    clock[0] = 225.0
+    store.save("s-new", entities=["BigQuery"], events=[])
+    assert store.get("s-old") is None
+    assert store.get("s-new") is not None
+
+    with pytest.raises(ValueError, match="ttl_seconds"):
+        SessionMemory(ttl_seconds=0)
+
+
+def test_chat_topic_change_clears_old_entities_and_does_not_leak_dates(chat_app) -> None:
+    main_mod, memory = chat_app
+    driver = FakeChatDriver(
+        events=_sample_db_events()
+        + [
+            {
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2022, 11, 4, 9, 15, tzinfo=timezone.utc)
+                ),
+                "person": "Elena Rostova",
+                "person_type": "Person",
+                "relation": "ARGUED_AGAINST",
+                "technology": "Cloud SQL",
+                "technology_type": "Technology",
+                "source_id": "slack-2022-11-04-0019",
+            }
+        ]
+    )
+    intent_llm = ScriptedLLM(
+        [
+            json.dumps(
+                {
+                    "intent": "why",
+                    "entities": ["AWS", "GCP"],
+                    "start_date": "2023-01-01",
+                    "end_date": "2023-12-31",
+                }
+            ),
+            # Disjoint new entity topic without dates -> must NOT reuse 2023 dates
+            json.dumps(
+                {
+                    "intent": "who",
+                    "entities": ["Cloud SQL"],
+                    "start_date": None,
+                    "end_date": None,
+                }
+            ),
+            # Explicit topic change returning empty entities -> must NOT reuse Cloud SQL
+            json.dumps(
+                {
+                    "intent": "timeline",
+                    "entities": [],
+                    "start_date": None,
+                    "end_date": None,
+                }
+            ),
+        ]
+    )
+    narrative_llm = ScriptedLLM(
+        [
+            "Priya argued against GCP [slack-2023-03-14-0042].",
+            "Elena flagged Cloud SQL risks in 2022 [slack-2022-11-04-0019].",
+            "Events across AWS, GCP, and Cloud SQL occurred [slack-2022-11-04-0019].",
+        ]
+    )
+
+    main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: driver
+    main_mod.app.dependency_overrides[main_mod.get_intent_llm] = lambda: intent_llm
+    main_mod.app.dependency_overrides[main_mod.get_narrative_llm] = lambda: narrative_llm
+    client = TestClient(main_mod.app)
+
+    assert (
+        client.post(
+            "/chat",
+            json={"question": "Why switch from AWS to GCP in 2023?", "session_id": "sess-topic"},
+        ).status_code
+        == 200
+    )
+
+    r_disjoint = client.post(
+        "/chat",
+        json={"question": "What happened with Cloud SQL?", "session_id": "sess-topic"},
+    )
+    assert r_disjoint.status_code == 200
+    _, disjoint_params = driver.executed[-1]
+    assert disjoint_params["entities"] == ["Cloud SQL"]
+    assert disjoint_params["start_date"] is None
+    assert disjoint_params["end_date"] is None
+    assert [e["source_id"] for e in r_disjoint.json()["events"]] == ["slack-2022-11-04-0019"]
+
+    ctx_after_disjoint = memory.get("sess-topic")
+    assert ctx_after_disjoint is not None
+    assert ctx_after_disjoint.entities == ["Cloud SQL"]
+
+    r_reset = client.post(
+        "/chat",
+        json={"question": "New topic: show all recorded events.", "session_id": "sess-topic"},
+    )
+    assert r_reset.status_code == 200
+    _, reset_params = driver.executed[-1]
+    assert reset_params["entities"] == []
+    assert reset_params["start_date"] is None
+    assert reset_params["end_date"] is None
+
+
+def test_chat_graph_uses_real_neo4j_node_labels_from_retrieve(chat_app) -> None:
+    main_mod, _ = chat_app
+    driver = FakeChatDriver(
+        events=[
+            {
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 6, 8, 14, 30, tzinfo=timezone.utc)
+                ),
+                "person": "Core Infra",
+                "person_type": "Team",
+                "relation": "APPROVED",
+                "technology": "Cloud Migration Charter",
+                "technology_type": "Decision",
+                "source_id": "jira-2023-06-08-0022",
+            }
+        ]
+    )
+    intent_llm = ScriptedLLM(
+        [
+            json.dumps(
+                {
+                    "intent": "who",
+                    "entities": ["Cloud Migration Charter"],
+                    "start_date": "2023-01-01",
+                    "end_date": "2023-12-31",
+                }
+            )
+        ]
+    )
+    narrative_llm = ScriptedLLM(
+        ["Core Infra approved Cloud Migration Charter [jira-2023-06-08-0022]."]
+    )
+
+    main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: driver
+    main_mod.app.dependency_overrides[main_mod.get_intent_llm] = lambda: intent_llm
+    main_mod.app.dependency_overrides[main_mod.get_narrative_llm] = lambda: narrative_llm
+    client = TestClient(main_mod.app)
+
+    resp = client.post(
+        "/chat",
+        json={"question": "Who approved the migration charter?", "session_id": "sess-labels"},
+    )
+
+    assert resp.status_code == 200
+    nodes_by_id = {node["id"]: node for node in resp.json()["graph"]["nodes"]}
+    assert nodes_by_id["Core Infra"]["type"] == "Team"
+    assert nodes_by_id["Cloud Migration Charter"]["type"] == "Decision"

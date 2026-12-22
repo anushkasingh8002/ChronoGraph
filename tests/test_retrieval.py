@@ -41,7 +41,20 @@ class FakeReadTransaction:
     def run(self, query: str, **params: Any) -> FakeResult:
         self._driver.executed.append((query, params))
         if "MATCH (c:Community)" in query:
-            return FakeResult(self._driver.communities)
+            entities = list(params.get("entities") or [])
+            if not entities:
+                return FakeResult(self._driver.communities)
+            matched_communities = [
+                c
+                for c in self._driver.communities
+                if any(
+                    e in (c.get("entities") or [])
+                    or c.get("topic") == e
+                    or c.get("technology") == e
+                    for e in entities
+                )
+            ]
+            return FakeResult(matched_communities)
 
         entities = set(params.get("entities") or [])
         start = (
@@ -340,8 +353,10 @@ def test_retrieve_aws_to_gcp_2023_returns_events_in_ascending_time_order(
     assert set(events[0]) == {
         "timestamp",
         "person",
+        "person_type",
         "relation",
         "technology",
+        "technology_type",
         "source_id",
     }
     assert events[1]["person"] == "Priya Nair"
@@ -503,3 +518,80 @@ def test_retrieve_normalises_direct_intent_info_entities_and_uses_overlap_query(
     assert params["entities"] == ["GCP", "AWS"]
     assert "coalesce(c.end_timestamp, c.timestamp)" in retrieval_module.COMMUNITY_SUMMARY_QUERY
     assert "coalesce(c.start_timestamp, c.timestamp)" in retrieval_module.COMMUNITY_SUMMARY_QUERY
+
+
+def test_retrieve_preserves_real_neo4j_node_labels_without_guessing(
+    retrieval_module,
+) -> None:
+    for cypher in retrieval_module.INTENT_QUERIES.values():
+        assert "labels(p)[0]" in cypher
+        assert "labels(t)[0]" in cypher
+
+    driver = FakeRetrievalDriver(
+        rows=[
+            {
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 6, 1, 12, 0, tzinfo=timezone.utc)
+                ),
+                "person": "Core Infra",
+                "person_type": "Team",
+                "relation": "APPROVED",
+                "technology": "Cloud Migration Charter",
+                "technology_type": "Decision",
+                "source_id": "jira-2023-06-01-0010",
+            }
+        ]
+    )
+
+    events = retrieval_module.retrieve(
+        "Ignored",
+        driver=driver,
+        intent_info={
+            "intent": "who",
+            "entities": ["Core Infra"],
+            "start_date": "2023-01-01",
+            "end_date": "2023-12-31",
+        },
+    )
+
+    assert len(events) == 1
+    assert events[0]["person"] == "Core Infra"
+    assert events[0]["person_type"] == "Team"
+    assert events[0]["technology"] == "Cloud Migration Charter"
+    assert events[0]["technology_type"] == "Decision"
+
+
+def test_community_summary_query_avoids_contains_and_uses_exact_entity_match(
+    retrieval_module,
+) -> None:
+    query = retrieval_module.COMMUNITY_SUMMARY_QUERY
+    assert "CONTAINS" not in query.upper()
+    assert "e IN coalesce(c.entities, [])" in query
+    assert "coalesce(c.topic, '') = e" in query
+
+    driver = FakeRetrievalDriver(
+        rows=[],
+        communities=[
+            {
+                "timestamp": FakeNeo4jDateTime(datetime(2023, 7, 1, 0, 0, tzinfo=timezone.utc)),
+                "topic": "ECS3",
+                "technology": "ECS3",
+                "entities": ["ECS3", "Marcus Chen"],
+                "summary": "Unrelated ECS3 summary.",
+                "source_ids": ["slack-ecs3-1"],
+            },
+            {
+                "timestamp": FakeNeo4jDateTime(datetime(2023, 8, 1, 0, 0, tzinfo=timezone.utc)),
+                "topic": "S3",
+                "technology": "S3",
+                "entities": ["S3", "Marcus Chen"],
+                "summary": "Exact S3 summary.",
+                "source_ids": ["slack-s3-1"],
+            },
+        ],
+    )
+
+    results = retrieval_module.fetch_community_summaries(["S3"], driver=driver)
+    assert len(results) == 1
+    assert results[0]["summary"] == "Exact S3 summary."
+    assert results[0]["source_ids"] == ["slack-s3-1"]

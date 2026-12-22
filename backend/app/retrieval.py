@@ -73,7 +73,9 @@ TEXT_TO_CYPHER_PROMPT_TEMPLATE = (
     "PROPOSED, APPROVED, MENTIONED.\n"
     "Every relationship has timestamp and source_id.\n"
     "Return columns: r.timestamp AS timestamp, coalesce(p.name, p.id) AS person, "
-    "type(r) AS relation, coalesce(t.name, t.id) AS technology, r.source_id AS source_id.\n"
+    "coalesce(labels(p)[0], 'Entity') AS person_type, "
+    "type(r) AS relation, coalesce(t.name, t.id) AS technology, "
+    "coalesce(labels(t)[0], 'Entity') AS technology_type, r.source_id AS source_id.\n"
     "Always filter by the given date range ($start_date, $end_date) and end with ORDER BY r.timestamp.\n"
     "Never use CREATE, MERGE, DELETE, SET, REMOVE, DROP, or CALL.\n"
     "Return ONLY the Cypher query.\n"
@@ -103,8 +105,10 @@ def _build_intent_query(
         "  AND ($end_date IS NULL OR r.timestamp <= datetime($end_date))\n"
         "RETURN r.timestamp AS timestamp,\n"
         "       coalesce(p.name, p.id) AS person,\n"
+        "       coalesce(labels(p)[0], 'Entity') AS person_type,\n"
         "       type(r) AS relation,\n"
         "       coalesce(t.name, t.id) AS technology,\n"
+        "       coalesce(labels(t)[0], 'Entity') AS technology_type,\n"
         "       r.source_id AS source_id\n"
         "ORDER BY r.timestamp"
     )
@@ -287,7 +291,7 @@ def generate_cypher(
 
 COMMUNITY_SUMMARY_QUERY = """
 MATCH (c:Community)
-WHERE (size($entities) = 0 OR any(e IN $entities WHERE e IN coalesce(c.entities, []) OR coalesce(c.topic, '') CONTAINS e))
+WHERE (size($entities) = 0 OR any(e IN $entities WHERE e IN coalesce(c.entities, []) OR coalesce(c.topic, '') = e OR coalesce(c.technology, '') = e))
   AND ($start_date IS NULL OR coalesce(c.end_timestamp, c.timestamp) IS NULL OR coalesce(c.end_timestamp, c.timestamp) >= datetime($start_date))
   AND ($end_date IS NULL OR coalesce(c.start_timestamp, c.timestamp) IS NULL OR coalesce(c.start_timestamp, c.timestamp) <= datetime($end_date))
 OPTIONAL MATCH (c)-[:COVERS]->(d:Document)
@@ -349,8 +353,10 @@ def fetch_community_summaries(
             {
                 "timestamp": serialise_timestamp(row.get("timestamp")) or "",
                 "person": str(row.get("topic") or "Community"),
+                "person_type": "Community",
                 "relation": "SUMMARISED",
                 "technology": tech,
+                "technology_type": "Technology",
                 "source_id": source_ids[0] if source_ids else "",
                 "source_ids": source_ids,
                 "summary": summary_text,
@@ -430,8 +436,10 @@ def retrieve(
             {
                 "timestamp": serialise_timestamp(row.get("timestamp")) or "",
                 "person": str(row.get("person") or ""),
+                "person_type": str(row.get("person_type") or ""),
                 "relation": str(row.get("relation") or ""),
                 "technology": str(row.get("technology") or ""),
+                "technology_type": str(row.get("technology_type") or ""),
                 "source_id": str(row.get("source_id") or ""),
             }
         )

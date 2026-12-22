@@ -62,6 +62,7 @@ class FakeReadTransaction:
 
         if "MATCH (a)-[r]->(b)" in query:
             requested = set(params["entities"])
+            include_documents = bool(params.get("include_documents", False))
             start = (
                 datetime.fromisoformat(params["start"])
                 if params.get("start")
@@ -74,6 +75,11 @@ class FakeReadTransaction:
             )
             matched: list[dict[str, Any]] = []
             for edge in self._edges:
+                if not include_documents and (
+                    edge.get("source_type") == "Document"
+                    or edge.get("target_type") == "Document"
+                ):
+                    continue
                 if edge["source"] not in requested and edge["target"] not in requested:
                     continue
                 ts = edge["timestamp"]
@@ -416,3 +422,79 @@ def test_health_and_read_endpoints_return_503_on_driver_or_connection_errors(
     main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: BrokenSessionDriver()
     assert client.get("/source/slack-1").status_code == 503
     assert client.get("/subgraph?entities=GCP").status_code == 503
+
+
+def test_subgraph_excludes_document_edges_by_default_and_supports_include_documents_flag(
+    api_module,
+) -> None:
+    main_mod, _ = api_module
+
+    class _UnfilteredEdgesDriver(FakeReadDriver):
+        """Returns Document edges regardless of Cypher WHERE to verify both Cypher param and Python guard."""
+
+        def session(self):
+            driver = self
+
+            class _Tx(FakeReadTransaction):
+                def run(self, query: str, **params: Any) -> FakeResult:
+                    if "MATCH (a)-[r]->(b)" in query:
+                        self._queries_seen.append((query, params))
+                        return FakeResult(list(driver.edges))
+                    return super().run(query, **params)
+
+            class _Sess(FakeReadSession):
+                def execute_read(self, fn, *args: Any, **kwargs: Any) -> Any:
+                    driver.read_tx_count += 1
+                    tx = _Tx(
+                        documents=driver.documents,
+                        edges=driver.edges,
+                        queries_seen=driver.queries_seen,
+                    )
+                    return fn(tx, *args, **kwargs)
+
+            return _Sess(self)
+
+    driver = _UnfilteredEdgesDriver(
+        edges=[
+            {
+                "source": "Priya Nair",
+                "source_type": "Person",
+                "relation": "ADVOCATED_FOR",
+                "target": "GCP",
+                "target_type": "Technology",
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 5, 5, 14, 50, tzinfo=timezone.utc)
+                ),
+                "source_id": "slack-2023-05-05-0052",
+            },
+            {
+                "source": "slack-2023-05-05-0052",
+                "source_type": "Document",
+                "relation": "MENTIONED",
+                "target": "GCP",
+                "target_type": "Technology",
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 5, 5, 14, 50, tzinfo=timezone.utc)
+                ),
+                "source_id": "slack-2023-05-05-0052",
+            },
+        ]
+    )
+    main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: driver
+    client = TestClient(main_mod.app)
+
+    default_resp = client.get("/subgraph?entities=GCP")
+    assert default_resp.status_code == 200
+    default_data = default_resp.json()
+    assert len(default_data["edges"]) == 1
+    assert default_data["edges"][0]["relation"] == "ADVOCATED_FOR"
+    assert all(n["type"] != "Document" for n in default_data["nodes"])
+    assert driver.queries_seen[-1][1]["include_documents"] is False
+    assert "NOT a:Document AND NOT b:Document" in driver.queries_seen[-1][0]
+
+    with_docs_resp = client.get("/subgraph?entities=GCP&include_documents=true")
+    assert with_docs_resp.status_code == 200
+    with_docs_data = with_docs_resp.json()
+    assert len(with_docs_data["edges"]) == 2
+    assert any(n["type"] == "Document" for n in with_docs_data["nodes"])
+    assert driver.queries_seen[-1][1]["include_documents"] is True

@@ -22,7 +22,7 @@ from pipeline.extract.run_extraction import (
     load_mock_records,
     run_extraction,
 )
-from pipeline.load.loader import load_triples
+from pipeline.load.loader import load_triples, sync_documents
 from pipeline.load.schema import ensure_schema
 from pipeline.validate.validate import (
     DEFAULT_CLEAN_PATH as DEFAULT_CLEAN_TRIPLES_PATH,
@@ -91,6 +91,8 @@ def load(
     raw_triples_path: Path | str = DEFAULT_RAW_TRIPLES_PATH,
     clean_triples_path: Path | str = DEFAULT_CLEAN_TRIPLES_PATH,
     *,
+    staged_records_path: Path | str = DEFAULT_STAGED_RECORDS_PATH,
+    mock_dir: Path | str = DEFAULT_MOCK_DIR,
     driver: Driver | None = None,
     database: str | None = None,
 ) -> int:
@@ -114,10 +116,14 @@ def load(
         ensure_schema(driver=driver, database=database)
 
     result = load_triples(valid_triples, driver=driver, database=database)
+    staged_path = Path(staged_records_path)
+    docs_source: Path | str = staged_path if staged_path.is_file() else mock_dir
+    synced_docs = sync_documents(docs_source, driver=driver, database=database)
     logger.info(
-        "Loaded %d triples (%d rejected) into Neo4j",
+        "Loaded %d triples (%d rejected) and synced %d Document nodes into Neo4j",
         result.triples_loaded,
         len(rejected_triples),
+        synced_docs,
     )
     return result.triples_loaded
 

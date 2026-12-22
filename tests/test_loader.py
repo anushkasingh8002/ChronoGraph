@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 import importlib
 import importlib.util
+import json
+from pathlib import Path
 import re
 import sys
 import types
@@ -57,6 +59,9 @@ class InMemoryNeo4jStore:
             node_props = self.nodes.setdefault(node_key, {key_prop: key_val})
             if label == "Document":
                 node_props["timestamp"] = parsed_dt
+                for field in ("author", "text", "url", "source"):
+                    if field in params:
+                        node_props[field] = params[field]
             bound_nodes[var_name] = node_key
 
         main_section = query.split("FOREACH", maxsplit=1)[0]
@@ -408,3 +413,188 @@ def test_prepare_triple_query_rejects_invalid_inputs(
     triple = _sample_triples()[0] | patch
     with pytest.raises(ValueError, match=message):
         loader_mod.prepare_triple_query(triple)
+
+
+def test_sync_documents_from_records_staged_and_mock_dir_preserves_metadata(
+    load_modules,
+    tmp_path: Path,
+) -> None:
+    _, loader_mod = load_modules
+    records = [
+        {
+            "id": "slack-2023-03-14-0042",
+            "source": "slack",
+            "author": "Priya Nair",
+            "timestamp": "2023-03-14T10:42:00Z",
+            "url": "https://example.slack.com/archives/C01/p42",
+            "text": "Cloud CDN egress concerns remain high.",
+        },
+        {
+            "id": "git-2023-10-14-0036",
+            "source": "git",
+            "author": "Elena Rostova",
+            "timestamp": "2023-10-14T07:15:00Z",
+            "url": "https://github.com/chronograph-org/platform/commit/abc123",
+            "text": "Cut over Cloud SQL primary.",
+        },
+    ]
+
+    store = InMemoryNeo4jStore()
+    driver = FakeDriver(store)
+
+    # First load triples only -> Document nodes lack author/text/url
+    loader_mod.load_triples(_sample_triples()[:1], driver=driver)
+    initial_doc = store.nodes[("Document", "id", "slack-2023-03-14-0042")]
+    assert "author" not in initial_doc
+
+    # Sync from iterable of records and verify idempotency
+    synced = loader_mod.sync_documents(records, driver=driver)
+    node_count = len(store.nodes)
+    synced_again = loader_mod.sync_documents(records, driver=driver)
+    assert synced == 2
+    assert synced_again == 2
+    assert len(store.nodes) == node_count
+
+    # Sync from staged/records.json
+    staged_file = tmp_path / "staged" / "records.json"
+    staged_file.parent.mkdir(parents=True, exist_ok=True)
+    staged_file.write_text(json.dumps(records), encoding="utf-8")
+    staged_store = InMemoryNeo4jStore()
+    assert loader_mod.sync_documents(staged_file, driver=FakeDriver(staged_store)) == 2
+    assert staged_store.nodes[("Document", "id", "git-2023-10-14-0036")]["source"] == "git"
+
+    # Sync from mock directory (*.json)
+    mock_dir = tmp_path / "mock"
+    mock_dir.mkdir()
+    (mock_dir / "slack.json").write_text(json.dumps(records[:1]), encoding="utf-8")
+    (mock_dir / "git.json").write_text(json.dumps(records[1:]), encoding="utf-8")
+    dir_store = InMemoryNeo4jStore()
+    assert loader_mod.sync_documents(mock_dir, driver=FakeDriver(dir_store)) == 2
+
+    # Re-running load_triples afterward preserves existing metadata
+    loader_mod.load_triples(_sample_triples()[:1], driver=FakeDriver(dir_store))
+    preserved_doc = dir_store.nodes[("Document", "id", "slack-2023-03-14-0042")]
+    assert preserved_doc["author"] == "Priya Nair"
+    assert preserved_doc["text"] == "Cloud CDN egress concerns remain high."
+    assert preserved_doc["url"] == "https://example.slack.com/archives/C01/p42"
+    assert preserved_doc["source"] == "slack"
+
+
+def test_sync_documents_handles_empty_and_invalid_inputs(
+    load_modules,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _, loader_mod = load_modules
+
+    def _fail() -> None:
+        raise AssertionError("get_driver should not be called for empty records")
+
+    monkeypatch.setattr(loader_mod, "get_driver", _fail)
+    assert loader_mod.sync_documents([]) == 0
+
+    with pytest.raises(FileNotFoundError, match="Document source path does not exist"):
+        loader_mod.sync_documents(tmp_path / "missing")
+
+    with pytest.raises(ValueError, match="missing required fields"):
+        loader_mod.sync_documents([{"id": "slack-1"}])
+
+
+def test_source_endpoint_returns_non_empty_metadata_after_loading(
+    load_modules,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from fastapi.testclient import TestClient
+
+    _, loader_mod = load_modules
+    stubbed_lc = False
+    if importlib.util.find_spec("langchain_openai") is None:
+        stubbed_lc = True
+        fake_lc_openai = types.ModuleType("langchain_openai")
+
+        class _FakeChatOpenAI:
+            def __init__(self, **kwargs: Any) -> None:
+                self.kwargs = kwargs
+
+            def invoke(self, prompt: str):
+                return types.SimpleNamespace(content="{}")
+
+        fake_lc_openai.ChatOpenAI = _FakeChatOpenAI
+        monkeypatch.setitem(sys.modules, "langchain_openai", fake_lc_openai)
+        for mod_name in ("backend.app.main", "backend.app.retrieval", "backend.app.narrative", "backend.app.llm"):
+            sys.modules.pop(mod_name, None)
+
+    main_mod = importlib.import_module("backend.app.main")
+
+    try:
+        mock_dir = tmp_path / "mock"
+        mock_dir.mkdir()
+        record = {
+            "id": "slack-2023-03-14-0042",
+            "source": "slack",
+            "author": "Priya Nair",
+            "timestamp": "2023-03-14T10:42:00Z",
+            "url": "https://example.slack.com/archives/C01/p42",
+            "text": "I am worried Google Cloud egress pricing will hurt us.",
+        }
+        (mock_dir / "slack.json").write_text(json.dumps([record]), encoding="utf-8")
+
+        store = InMemoryNeo4jStore()
+        write_driver = FakeDriver(store)
+        loader_mod.load_triples(_sample_triples()[:1], driver=write_driver)
+        loader_mod.sync_documents(mock_dir, driver=write_driver)
+
+        class _StoreReadResult:
+            def __init__(self, row: dict[str, Any] | None) -> None:
+                self._row = row
+
+            def single(self) -> dict[str, Any] | None:
+                return self._row
+
+        class _StoreReadTx:
+            def run(self, query: str, **params: Any) -> _StoreReadResult:
+                assert "MATCH (d:Document {id: $source_id})" in query
+                doc = store.nodes.get(("Document", "id", params["source_id"]))
+                if doc is None:
+                    return _StoreReadResult(None)
+                return _StoreReadResult(
+                    {
+                        "source_id": doc["id"],
+                        "author": doc.get("author"),
+                        "timestamp": doc.get("timestamp"),
+                        "text": doc.get("text"),
+                        "url": doc.get("url"),
+                    }
+                )
+
+        class _StoreReadSession:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb) -> None:
+                return None
+
+            def execute_read(self, fn, *args: Any, **kwargs: Any) -> Any:
+                return fn(_StoreReadTx(), *args, **kwargs)
+
+        class _StoreReadDriver:
+            def session(self) -> _StoreReadSession:
+                return _StoreReadSession()
+
+        main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: _StoreReadDriver()
+        with TestClient(main_mod.app) as client:
+            response = client.get(f"/source/{record['id']}")
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["source_id"] == record["id"]
+        assert payload["author"] == record["author"]
+        assert payload["text"] == record["text"]
+        assert payload["url"] == record["url"]
+        assert payload["timestamp"]
+    finally:
+        main_mod.app.dependency_overrides.clear()
+        if stubbed_lc:
+            for mod_name in ("backend.app.main", "backend.app.retrieval", "backend.app.narrative", "backend.app.llm"):
+                sys.modules.pop(mod_name, None)

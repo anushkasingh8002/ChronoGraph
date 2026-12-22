@@ -55,6 +55,12 @@ ISO_DATETIME_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$"
 )
 _YEAR_RE = re.compile(r"\b(20\d{2})\b")
+_TOPIC_RESET_RE = re.compile(
+    r"\b(?:new\s+topic|switch\s+topics?|change\s+topics?|different\s+(?:topic|question)|"
+    r"start\s+over|clear\s+(?:context|history|session)|forget\s+(?:that|previous|earlier|everything)|"
+    r"moving\s+on\s+(?:from|to)|on\s+a\s+separate\s+note|separately)\b",
+    re.IGNORECASE,
+)
 _KNOWN_ENTITY_TERMS = sorted(
     set(ALIASES.keys()) | set(ALIASES.values()),
     key=len,
@@ -78,6 +84,7 @@ LIMIT 1
 SUBGRAPH_QUERY = """
 MATCH (a)-[r]->(b)
 WHERE (coalesce(a.name, a.id) IN $entities OR coalesce(b.name, b.id) IN $entities)
+  AND ($include_documents OR (NOT a:Document AND NOT b:Document))
   AND ($start IS NULL OR r.timestamp >= datetime($start))
   AND ($end IS NULL OR r.timestamp <= datetime($end))
 RETURN coalesce(a.name, a.id) AS source,
@@ -146,8 +153,10 @@ class ChatEvent(BaseModel):
 
     timestamp: str
     person: str
+    person_type: str | None = None
     relation: str
     technology: str
+    technology_type: str | None = None
     source_id: str
 
 
@@ -257,12 +266,14 @@ def _fetch_subgraph_tx(
     entities: list[str],
     start_iso: str | None,
     end_iso: str | None,
+    include_documents: bool = False,
 ) -> list[dict[str, Any]]:
     result = tx.run(
         SUBGRAPH_QUERY,
         entities=entities,
         start=start_iso,
         end=end_iso,
+        include_documents=include_documents,
     )
     return [dict(row) for row in result]
 
@@ -373,6 +384,10 @@ def get_subgraph(
     entities: list[str] = Query(..., description="Entity names to filter by"),
     start: str | None = Query(default=None, description="Start date/datetime (ISO 8601)"),
     end: str | None = Query(default=None, description="End date/datetime (ISO 8601)"),
+    include_documents: bool = Query(
+        default=False,
+        description="Include Document provenance nodes and MENTIONED edges",
+    ),
     driver: Driver = Depends(get_db_driver),
 ) -> SubgraphResponse:
     """Return {nodes, edges} for the requested entities and date range, sorted by timestamp."""
@@ -395,6 +410,7 @@ def get_subgraph(
         normalised_entities,
         start_iso,
         end_iso,
+        include_documents,
     )
 
     rows.sort(key=lambda r: timestamp_sort_key(r.get("timestamp")))
@@ -407,6 +423,8 @@ def get_subgraph(
         tgt = str(row["target"])
         src_type = str(row.get("source_type") or "Entity")
         tgt_type = str(row.get("target_type") or "Entity")
+        if not include_documents and (src_type == "Document" or tgt_type == "Document"):
+            continue
 
         if src not in nodes_by_id:
             nodes_by_id[src] = SubgraphNode(id=src, label=src, type=src_type)
@@ -470,31 +488,58 @@ def _fallback_intent(
     }
 
 
+def _is_explicit_topic_reset(question: str) -> bool:
+    """Return True when the question explicitly opens a new topic or clears prior context."""
+    return bool(_TOPIC_RESET_RE.search(question))
+
+
 def _resolve_chat_intent(
     question: str,
     prev_context: SessionContext | None,
     *,
     intent_llm: Any | None,
 ) -> tuple[dict[str, Any], bool]:
-    """Detect intent and apply stored session context for follow-up questions."""
+    """Detect intent and apply stored session context unless the topic changed."""
+    active_prev = None if _is_explicit_topic_reset(question) else prev_context
+
     try:
         intent_info = detect_intent(question, llm=intent_llm)
     except Exception as exc:
         logger.warning("Intent LLM failed (%s); falling back to heuristic/session context", exc)
-        return _fallback_intent(question, prev_context), True
+        return _fallback_intent(question, active_prev), True
 
-    if not intent_info.get("entities") and prev_context is not None and prev_context.entities:
-        intent_info["entities"] = list(prev_context.entities)
+    detected_entities = list(intent_info.get("entities") or [])
+    if active_prev is None:
+        return intent_info, False
 
+    if not detected_entities and active_prev.entities:
+        intent_info["entities"] = list(active_prev.entities)
+        if intent_info.get("start_date") is None and intent_info.get("end_date") is None:
+            intent_info["start_date"] = active_prev.start_date
+            intent_info["end_date"] = active_prev.end_date
+        return intent_info, False
+
+    # Inherit prior date bounds only when the question continues overlapping entities.
+    same_topic = bool(
+        active_prev.entities and not set(detected_entities).isdisjoint(active_prev.entities)
+    )
     if (
-        intent_info.get("start_date") is None
+        same_topic
+        and intent_info.get("start_date") is None
         and intent_info.get("end_date") is None
-        and prev_context is not None
     ):
-        intent_info["start_date"] = prev_context.start_date
-        intent_info["end_date"] = prev_context.end_date
+        intent_info["start_date"] = active_prev.start_date
+        intent_info["end_date"] = active_prev.end_date
 
     return intent_info, False
+
+
+def _resolve_node_type(
+    explicit_type: Any,
+    fallback: str,
+) -> str:
+    label = str(explicit_type or "").strip()
+    return label if label else fallback
 
 
 def _build_graph_from_events(events: list[dict[str, Any]]) -> SubgraphResponse:
@@ -508,12 +553,14 @@ def _build_graph_from_events(events: list[dict[str, Any]]) -> SubgraphResponse:
         if not person or not target:
             continue
         relation = str(event["relation"])
-        target_type = (
+        fallback_target_type = (
             "Decision"
             if relation in ("PROPOSED", "APPROVED") or target.startswith("ADR-")
             else "Technology"
         )
-        person_type = "Team" if person == "Platform" else "Person"
+        fallback_person_type = "Team" if person == "Platform" else "Person"
+        target_type = _resolve_node_type(event.get("technology_type"), fallback_target_type)
+        person_type = _resolve_node_type(event.get("person_type"), fallback_person_type)
 
         if person not in nodes_by_id:
             nodes_by_id[person] = SubgraphNode(id=person, label=person, type=person_type)
@@ -550,7 +597,11 @@ def chat(
     if not session_id:
         raise HTTPException(status_code=422, detail="session_id must not be empty.")
 
-    prev_context = memory.get(session_id)
+    if _is_explicit_topic_reset(question):
+        memory.clear(session_id)
+        prev_context = None
+    else:
+        prev_context = memory.get(session_id)
     intent_info, intent_llm_failed = _resolve_chat_intent(
         question,
         prev_context,
