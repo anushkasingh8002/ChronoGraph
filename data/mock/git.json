@@ -1,0 +1,362 @@
+[
+  {
+    "id": "git-2022-02-04-0001",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-02-04T14:12:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/a1b2c3d",
+    "text": "feat(poc): add initial Terraform GKE Autopilot sandbox module to benchmark GCP cluster provisioning and pod startup latency against AWS EKS"
+  },
+  {
+    "id": "git-2022-02-22-0002",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2022-02-22T11:05:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/b2c3d4e",
+    "text": "feat(data-poc): add BigQuery benchmark SQL suite comparing 90-day attribution query cost against AWS Redshift"
+  },
+  {
+    "id": "git-2022-03-10-0003",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2022-03-10T16:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/c3d4e5f",
+    "text": "perf(aws): enable S3 and DynamoDB VPC gateway endpoints to curb AWS NAT Gateway data transfer charges"
+  },
+  {
+    "id": "git-2022-04-14-0004",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2022-04-14T09:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/d4e5f6a",
+    "text": "docs: fix typos in local onboarding README and update Python formatting instructions"
+  },
+  {
+    "id": "git-2022-06-15-0005",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2022-06-15T15:30:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/214",
+    "text": "refactor(terraform): split monolithic AWS Terraform workspace into networking, database, and compute state modules to reduce blast radius"
+  },
+  {
+    "id": "git-2022-07-12-0006",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2022-07-12T10:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/e5f6a7b",
+    "text": "chore(deps): bump prettier from 2.6.2 to 2.7.1 in frontend config"
+  },
+  {
+    "id": "git-2022-09-08-0007",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-09-08T13:50:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/249",
+    "text": "docs(adr): add draft RFC comparing AWS EKS and RDS costs against Google Cloud GKE Autopilot and Cloud SQL"
+  },
+  {
+    "id": "git-2022-11-10-0008",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2022-11-10T17:05:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/f6a7b8c",
+    "text": "feat(finops): add egress traffic estimator script comparing AWS CloudFront rates against standard GCP egress tiers"
+  },
+  {
+    "id": "git-2022-12-05-0009",
+    "source": "git",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-12-05T11:25:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/17b8c9d",
+    "text": "chore: update .editorconfig indentation rules and trim trailing whitespace"
+  },
+  {
+    "id": "git-2023-01-20-0010",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-01-20T14:45:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/288",
+    "text": "feat(auth): support dual JWKS key rotation so microservices validate both AWS Cognito and GCP Identity Platform tokens"
+  },
+  {
+    "id": "git-2023-02-14-0011",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-02-14T10:30:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/28c9d0e",
+    "text": "feat(data): add Kafka-to-BigQuery Storage Write API streaming benchmark harness on GCP"
+  },
+  {
+    "id": "git-2023-03-08-0012",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-03-08T15:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/39d0e1f",
+    "text": "style(ui): fix button vertical alignment on user profile settings page"
+  },
+  {
+    "id": "git-2023-03-23-0013",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-03-23T12:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/312",
+    "text": "feat(db-migration): add staging pglogical replication harness from AWS RDS PostgreSQL to GCP Cloud SQL"
+  },
+  {
+    "id": "git-2023-04-14-0014",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-04-14T16:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/40e1f2a",
+    "text": "ci: configure GitHub Actions OIDC Workload Identity Federation for passwordless gcloud deployments to GCP"
+  },
+  {
+    "id": "git-2023-04-26-0015",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-04-26T11:50:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/329",
+    "text": "feat(data): prototype Apache Beam Dataflow pipeline replacing legacy AWS EMR sessionisation Spark job"
+  },
+  {
+    "id": "git-2023-05-04-0016",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-05-04T14:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/51f2a3b",
+    "text": "feat(observability): configure Prometheus remote-write parity and failover synthetic probes for GCP staging"
+  },
+  {
+    "id": "git-2023-05-19-0017",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-05-19T13:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/341",
+    "text": "feat(db-migration): add automated PostgreSQL sequence-sync verification and rollback guard for Cloud SQL cutover"
+  },
+  {
+    "id": "git-2023-06-02-0018",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-06-02T09:55:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/62a3b4c",
+    "text": "chore(deps): upgrade pytest to 7.4.0 and ruff to 0.0.270 in dev requirements"
+  },
+  {
+    "id": "git-2023-06-09-0019",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-06-09T11:30:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/355",
+    "text": "docs(adr): finalize and merge approved ADR-2023-06 AWS-to-GCP phased migration decision with Sofia Alvarez sign-off"
+  },
+  {
+    "id": "git-2023-06-22-0020",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-06-22T15:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/73b4c5d",
+    "text": "feat(infra): provision production GCP VPC, private service networking, and Cloud NAT via Terraform"
+  },
+  {
+    "id": "git-2023-06-29-0021",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-06-29T14:05:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/366",
+    "text": "feat(messaging): introduce cloud-agnostic Pub/Sub publisher interface supporting both AWS SQS and GCP Pub/Sub"
+  },
+  {
+    "id": "git-2023-07-05-0022",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-07-05T10:25:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/84c5d6e",
+    "text": "feat(gke): deploy production GKE Autopilot cluster in us-central1 with Workload Identity and Artifact Registry"
+  },
+  {
+    "id": "git-2023-07-13-0023",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-07-13T16:00:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/95d6e7f",
+    "text": "feat(monitoring): add GCP Cloud Monitoring dashboards and Alertmanager Slack routing for GKE services"
+  },
+  {
+    "id": "git-2023-07-21-0024",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-07-21T12:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/a6e7f80",
+    "text": "fix: remove unused helper imports and clean up lint warnings in utils module"
+  },
+  {
+    "id": "git-2023-07-28-0025",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-07-28T13:50:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/384",
+    "text": "feat(data): provision BigQuery warehouse datasets, IAM roles, and GCS transfer job configurations on GCP"
+  },
+  {
+    "id": "git-2023-08-08-0026",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-08T11:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/b7f8091",
+    "text": "feat(data): deploy shadow BI looker models pointing to GCP BigQuery alongside AWS Redshift"
+  },
+  {
+    "id": "git-2023-08-16-0027",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-08-16T15:35:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/c8091a2",
+    "text": "perf(cdn): tune GCP Cloud CDN cache keys and TTL headers to reduce origin egress traffic"
+  },
+  {
+    "id": "git-2023-08-24-0028",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-24T10:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/401",
+    "text": "feat(data): migrate dbt transformation models from AWS Redshift SQL dialect to GCP BigQuery Standard SQL"
+  },
+  {
+    "id": "git-2023-08-31-0029",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-08-31T17:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/d91a2b3",
+    "text": "fix(gke): raise PgBouncer max_client_conn in Cloud SQL Auth Proxy sidecar to prevent 503 spikes under load"
+  },
+  {
+    "id": "git-2023-09-07-0030",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-09-07T14:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/e02b3c4",
+    "text": "feat(data): cut over production analytics pipelines to GCP Dataflow and freeze AWS Redshift cluster"
+  },
+  {
+    "id": "git-2023-09-15-0031",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-09-15T11:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/415",
+    "text": "feat(ingress): enable 10% canary traffic weighting from AWS ALB to GCP Cloud Load Balancing"
+  },
+  {
+    "id": "git-2023-09-20-0032",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-20T14:25:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/f13c4d5",
+    "text": "feat(sre): add comparative p99 latency and error-budget alerts for GCP canary vs AWS EKS"
+  },
+  {
+    "id": "git-2023-09-25-0033",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-25T09:45:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/024d5e6",
+    "text": "ops(dns): add automated Cloud DNS and Route53 weight-flip script for <30s GCP-to-AWS rollback"
+  },
+  {
+    "id": "git-2023-09-29-0034",
+    "source": "git",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-09-29T16:00:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/135e6f7",
+    "text": "chore: add pre-commit trailing-whitespace hook and update check-yaml settings"
+  },
+  {
+    "id": "git-2023-10-05-0035",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-05T15:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/428",
+    "text": "feat(cache): enable GCP Redis Memorystore dual-warming and shift 50% stateless API load off AWS"
+  },
+  {
+    "id": "git-2023-10-14-0036",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-14T07:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/436",
+    "text": "feat(cutover): promote GCP Cloud SQL primary from AWS RDS replication and route 100% API traffic to GCP"
+  },
+  {
+    "id": "git-2023-10-18-0037",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-10-18T14:05:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/246f7a8",
+    "text": "feat(data): repoint BigQuery CDC connectors directly to promoted GCP Cloud SQL primary and Pub/Sub"
+  },
+  {
+    "id": "git-2023-10-25-0038",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-10-25T11:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/444",
+    "text": "feat(workers): migrate background job workers and webhook consumers from AWS ECS to GCP Cloud Run"
+  },
+  {
+    "id": "git-2023-11-02-0039",
+    "source": "git",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-11-02T10:30:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/357a8b9",
+    "text": "docs: fix markdown table alignment in CONTRIBUTING.md"
+  },
+  {
+    "id": "git-2023-11-09-0040",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-11-09T16:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/452",
+    "text": "chore(decommission): tear down AWS EKS node groups and NAT Gateways in us-east-1 after GCP cutover"
+  },
+  {
+    "id": "git-2023-11-14-0041",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-11-14T15:00:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/459",
+    "text": "refactor(auth): remove legacy AWS Cognito fallback and SQS adapters following GCP Identity Platform cutover"
+  },
+  {
+    "id": "git-2023-11-27-0042",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-11-27T14:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/468b9c0",
+    "text": "chore(decommission): remove temporary AWS S3 transfer buckets and cross-cloud IAM replication keys"
+  },
+  {
+    "id": "git-2023-12-04-0043",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-04T12:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/579c0d1",
+    "text": "chore(deps): bump black to 23.11.0 in pre-commit configuration"
+  },
+  {
+    "id": "git-2023-12-11-0044",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-12-11T15:45:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/471",
+    "text": "chore(terraform): archive legacy AWS Terraform modules after ADR-2023-06 migration closeout"
+  },
+  {
+    "id": "git-2023-12-15-0045",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-15T11:30:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/680d1e2",
+    "text": "chore(dns): remove legacy AWS Route53 healthcheck records after GCP Cloud DNS cutover sign-off"
+  }
+]

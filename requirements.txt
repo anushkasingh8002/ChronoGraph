@@ -1,0 +1,10 @@
+neo4j
+llama-index
+llama-index-llms-ollama
+langchain
+langchain-openai
+langchain-community
+fastapi
+uvicorn
+python-dotenv
+pytest
