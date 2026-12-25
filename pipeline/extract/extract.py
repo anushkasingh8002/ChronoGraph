@@ -7,14 +7,20 @@ import json
 import logging
 from typing import Any
 
+import httpx
 from llama_index.llms.ollama import Ollama
+
+try:
+    from ollama import ResponseError as OllamaResponseError
+except ImportError:  # pragma: no cover - optional when ollama client isn't imported
+    OllamaResponseError = None  # type: ignore[misc, assignment]
 
 from config import load_settings
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "llama3"
-DEFAULT_REQUEST_TIMEOUT = 120.0
+DEFAULT_REQUEST_TIMEOUT = 300.0
 
 ALLOWED_ENTITY_TYPES: tuple[str, ...] = (
     "Person",
@@ -67,6 +73,8 @@ def get_llm(
     *,
     base_url: str | None = None,
     request_timeout: float = DEFAULT_REQUEST_TIMEOUT,
+    context_window: int = 2048,
+    num_predict: int = 512,
 ) -> Ollama:
     """Create a LlamaIndex Ollama LLM client configured for JSON output."""
     settings = load_settings()
@@ -75,7 +83,9 @@ def get_llm(
         model=model,
         base_url=resolved_base_url,
         request_timeout=request_timeout,
+        context_window=context_window,
         json_mode=True,
+        additional_kwargs={"num_predict": num_predict, "repeat_penalty": 1.15},
     )
 
 
@@ -150,7 +160,27 @@ def extract_triples(
 
     for attempt, strict in enumerate((False, True), start=1):
         prompt = build_prompt(record, strict=strict)
-        response = active_llm.complete(prompt)
+        try:
+            response = active_llm.complete(prompt)
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            logger.error("Skipping record %s after LLM timeout: %s", record_id, exc)
+            return []
+        except Exception as exc:
+            if (
+                OllamaResponseError is not None
+                and isinstance(exc, OllamaResponseError)
+                and getattr(exc, "status_code", 0) >= 500
+            ):
+                if attempt == 1:
+                    logger.warning(
+                        "Ollama server error for record %s; retrying with strict prompt (%s)",
+                        record_id,
+                        exc,
+                    )
+                    continue
+                logger.error("Skipping record %s after Ollama error: %s", record_id, exc)
+                return []
+            raise
         raw_text = getattr(response, "text", str(response))
         try:
             raw_triples = _parse_triples_payload(raw_text)

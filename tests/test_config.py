@@ -73,9 +73,11 @@ def test_settings_repr_hides_secrets(
     _clear_env(monkeypatch)
     monkeypatch.setenv("NEO4J_PASSWORD", "top-secret-password")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-top-secret")
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza-top-secret")
 
     loaded = config.load_settings(env_file=tmp_path / ".env")
     rendered = repr(loaded)
 
     assert "top-secret-password" not in rendered
     assert "sk-top-secret" not in rendered
+    assert "AIza-top-secret" not in rendered

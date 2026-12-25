@@ -96,11 +96,32 @@ def test_get_llm_uses_gpt4o_prose_mode(
 ) -> None:
     mod, captured_kwargs = narrative_module
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-123")
+    monkeypatch.delenv("CHAT_LLM_PROVIDER", raising=False)
 
     mod.get_llm()
 
     assert captured_kwargs[-1]["model"] == "gpt-4o"
     assert captured_kwargs[-1]["api_key"] == "sk-test-123"
+    assert "model_kwargs" not in captured_kwargs[-1]
+
+
+def test_get_llm_uses_gemini_when_configured(
+    narrative_module,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mod, captured_kwargs = narrative_module
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza-test-key")
+    monkeypatch.delenv("CHAT_LLM_PROVIDER", raising=False)
+
+    mod.get_llm()
+
+    assert captured_kwargs[-1]["model"] == "gemini-flash-latest"
+    assert captured_kwargs[-1]["api_key"] == "AIza-test-key"
+    assert (
+        captured_kwargs[-1]["base_url"]
+        == "https://generativelanguage.googleapis.com/v1beta/openai/"
+    )
     assert "model_kwargs" not in captured_kwargs[-1]
 
 

@@ -13,7 +13,13 @@ import re
 import sys
 from typing import TYPE_CHECKING, Any
 
+import httpx
 from llama_index.llms.ollama import Ollama
+
+try:
+    from ollama import ResponseError as OllamaResponseError
+except ImportError:  # pragma: no cover
+    OllamaResponseError = None  # type: ignore[misc, assignment]
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -28,7 +34,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "llama3"
-DEFAULT_REQUEST_TIMEOUT = 120.0
+DEFAULT_REQUEST_TIMEOUT = 300.0
 
 SUMMARY_INSTRUCTION = (
     "Summarise these events in one paragraph, keeping the main people "
@@ -75,6 +81,8 @@ def get_llm(
     *,
     base_url: str | None = None,
     request_timeout: float = DEFAULT_REQUEST_TIMEOUT,
+    context_window: int = 4096,
+    num_predict: int = 512,
 ) -> Ollama:
     """Create a LlamaIndex Ollama LLM client for community paragraph summaries."""
     settings = load_settings()
@@ -83,6 +91,8 @@ def get_llm(
         model=model,
         base_url=resolved_base_url,
         request_timeout=request_timeout,
+        context_window=context_window,
+        additional_kwargs={"num_predict": num_predict, "repeat_penalty": 1.15},
     )
 
 
@@ -231,7 +241,31 @@ def summarise_graph(
 
         for (technology, month), group_events in grouped.items():
             prompt = build_summary_prompt(technology, month, group_events)
-            summary_text = _call_summary_llm(active_llm, prompt)
+            try:
+                summary_text = _call_summary_llm(active_llm, prompt)
+            except (TimeoutError, httpx.TimeoutException) as exc:
+                logger.warning(
+                    "Summary LLM timed out for (%s, %s); using deterministic fallback (%s).",
+                    technology,
+                    month,
+                    exc,
+                )
+                summary_text = ""
+            except Exception as exc:
+                if (
+                    OllamaResponseError is not None
+                    and isinstance(exc, OllamaResponseError)
+                    and getattr(exc, "status_code", 0) >= 500
+                ):
+                    logger.warning(
+                        "Ollama error for (%s, %s); using deterministic fallback (%s).",
+                        technology,
+                        month,
+                        exc,
+                    )
+                    summary_text = ""
+                else:
+                    raise
             if not summary_text:
                 logger.warning(
                     "Empty summary returned for (%s, %s); using deterministic fallback.",

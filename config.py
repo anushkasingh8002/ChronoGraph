@@ -14,6 +14,8 @@ DEFAULT_ENV_FILE = BASE_DIR / ".env"
 DEFAULT_NEO4J_URI = "bolt://localhost:7687"
 DEFAULT_NEO4J_USER = "neo4j"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
+DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+DEFAULT_GEMINI_MODEL = "gemini-flash-latest"
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,10 @@ class Settings:
     openai_api_key: str = field(repr=False)
     neo4j_readonly_user: str = ""
     neo4j_readonly_password: str = field(default="", repr=False)
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_base_url: str = DEFAULT_GEMINI_BASE_URL
+    gemini_model: str = DEFAULT_GEMINI_MODEL
+    chat_llm_provider: str = ""
 
 
 def load_settings(
@@ -56,6 +62,10 @@ def load_settings(
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         neo4j_readonly_user=readonly_user,
         neo4j_readonly_password=readonly_password,
+        gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
+        gemini_base_url=os.getenv("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL,
+        gemini_model=os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL,
+        chat_llm_provider=os.getenv("CHAT_LLM_PROVIDER", ""),
     )
 
 
@@ -68,3 +78,6 @@ NEO4J_READONLY_USER: str = settings.neo4j_readonly_user
 NEO4J_READONLY_PASSWORD: str = settings.neo4j_readonly_password
 OLLAMA_BASE_URL: str = settings.ollama_base_url
 OPENAI_API_KEY: str = settings.openai_api_key
+GEMINI_API_KEY: str = settings.gemini_api_key
+GEMINI_BASE_URL: str = settings.gemini_base_url
+GEMINI_MODEL: str = settings.gemini_model

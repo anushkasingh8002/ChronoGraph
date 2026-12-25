@@ -71,12 +71,19 @@ def run_extraction(
         else llm
     )
 
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
     raw_triples: list[dict[str, Any]] = []
     total = len(records)
     for index, record in enumerate(records, start=1):
         triples = extract_triples(record, llm=active_llm)
         raw_triples.extend(triples)
         if index % 25 == 0 or index == total:
+            destination.write_text(
+                json.dumps(raw_triples, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
             logger.info(
                 "Processed %d/%d records (%d triples so far)",
                 index,
@@ -84,12 +91,8 @@ def run_extraction(
                 len(raw_triples),
             )
 
-    destination = Path(output_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(
-        json.dumps(raw_triples, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    if total == 0:
+        destination.write_text("[]\n", encoding="utf-8")
 
     return ExtractionSummary(
         records_processed=total,
