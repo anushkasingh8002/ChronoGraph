@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 from typing import Any
-
-from langchain_openai import ChatOpenAI
+import warnings
 
 from config import load_settings
+
+with warnings.catch_warnings():
+    # langchain_core unconditionally imports pydantic.v1 for v1/v2 compatibility helpers,
+    # emitting a benign Python 3.14 UserWarning even though this project uses Pydantic v2.
+    warnings.filterwarnings(
+        "ignore",
+        message=r"Core Pydantic V1 functionality isn't compatible with Python 3\.14 or greater\.",
+        category=UserWarning,
+        module=r"^(?:langchain_core\.utils\.pydantic|pydantic\.v1)$",
+    )
+    from langchain_openai import ChatOpenAI
 
 DEFAULT_LLM_MODEL = "gpt-4o"
 

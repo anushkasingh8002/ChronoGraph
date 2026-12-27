@@ -237,6 +237,13 @@ def test_cors_allows_localhost_3000_and_blocks_other_origins(api_module) -> None
     assert allowed.status_code == 200
     assert allowed.headers.get("access-control-allow-origin") == "http://localhost:3000"
 
+    vite_allowed = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert vite_allowed.status_code == 200
+    assert (
+        vite_allowed.headers.get("access-control-allow-origin")
+        == "http://localhost:5173"
+    )
+
     disallowed = client.get("/health", headers={"Origin": "http://evil.example"})
     assert disallowed.headers.get("access-control-allow-origin") is None
 
@@ -498,3 +505,97 @@ def test_subgraph_excludes_document_edges_by_default_and_supports_include_docume
     assert len(with_docs_data["edges"]) == 2
     assert any(n["type"] == "Document" for n in with_docs_data["nodes"])
     assert driver.queries_seen[-1][1]["include_documents"] is True
+
+
+def test_stats_returns_graph_counts_monthly_activity_and_recent_events(
+    api_module,
+) -> None:
+    main_mod, _ = api_module
+
+    class _StatsDriver(FakeReadDriver):
+        def session(self):
+            driver = self
+
+            class _Tx(FakeReadTransaction):
+                def run(self, query: str, **params: Any) -> FakeResult:
+                    self._queries_seen.append((query, params))
+                    if "RETURN count(d) AS documents" in query:
+                        return FakeResult(
+                            [
+                                {
+                                    "documents": 3,
+                                    "sources": ["slack", "git", "slack"],
+                                    "min_ts": FakeNeo4jDateTime(
+                                        datetime(2023, 3, 14, 10, 42, tzinfo=timezone.utc)
+                                    ),
+                                    "max_ts": FakeNeo4jDateTime(
+                                        datetime(2023, 6, 8, 14, 30, tzinfo=timezone.utc)
+                                    ),
+                                }
+                            ]
+                        )
+                    if "RETURN label" in query:
+                        return FakeResult(
+                            [
+                                {"label": "AWS"},
+                                {"label": "GCP"},
+                                {"label": "Priya Nair"},
+                            ]
+                        )
+                    if "WHERE NOT a:Document AND NOT b:Document" in query:
+                        return FakeResult(list(driver.edges))
+                    return super().run(query, **params)
+
+            class _Sess(FakeReadSession):
+                def execute_read(self, fn, *args: Any, **kwargs: Any) -> Any:
+                    driver.read_tx_count += 1
+                    tx = _Tx(
+                        documents=driver.documents,
+                        edges=driver.edges,
+                        queries_seen=driver.queries_seen,
+                    )
+                    return fn(tx, *args, **kwargs)
+
+            return _Sess(self)
+
+    driver = _StatsDriver(
+        edges=[
+            {
+                "source": "Priya Nair",
+                "target": "GCP",
+                "relation": "ARGUED_AGAINST",
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 3, 14, 10, 42, tzinfo=timezone.utc)
+                ),
+                "source_id": "slack-2023-03-14-0042",
+            },
+            {
+                "source": "Arjun Mehta",
+                "target": "GCP",
+                "relation": "COMMITTED_CODE",
+                "timestamp": FakeNeo4jDateTime(
+                    datetime(2023, 6, 8, 14, 30, tzinfo=timezone.utc)
+                ),
+                "source_id": "git-2023-06-08-0011",
+            },
+        ]
+    )
+    main_mod.app.dependency_overrides[main_mod.get_db_driver] = lambda: driver
+    client = TestClient(main_mod.app)
+
+    resp = client.get("/stats")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["documents"] == 3
+    assert body["entities"] == 3
+    assert body["edges"] == 2
+    assert body["sources"] == {"git": 1, "slack": 2}
+    assert body["entity_names"] == ["AWS", "GCP", "Priya Nair"]
+    assert body["monthly_activity"] == [
+        {"month": "2023-03", "count": 1},
+        {"month": "2023-06", "count": 1},
+    ]
+    assert [ev["source_id"] for ev in body["recent_events"]] == [
+        "git-2023-06-08-0011",
+        "slack-2023-03-14-0042",
+    ]

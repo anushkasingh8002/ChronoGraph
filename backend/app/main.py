@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from datetime import date, datetime, time, timezone
@@ -97,6 +98,36 @@ RETURN coalesce(a.name, a.id) AS source,
 ORDER BY r.timestamp ASC
 """.strip()
 
+STATS_DOCS_QUERY = """
+MATCH (d:Document)
+WITH d, coalesce(d.source, split(d.id, '-')[0], 'unknown') AS src
+RETURN count(d) AS documents,
+       collect(src) AS sources,
+       min(d.timestamp) AS min_ts,
+       max(d.timestamp) AS max_ts
+""".strip()
+
+STATS_ENTITIES_QUERY = """
+MATCH (n)
+WHERE NOT n:Document AND NOT n:Community
+WITH coalesce(n.name, n.id) AS label
+WHERE label IS NOT NULL
+RETURN label
+ORDER BY label ASC
+""".strip()
+
+STATS_EDGES_QUERY = """
+MATCH (a)-[r]->(b)
+WHERE NOT a:Document AND NOT b:Document
+  AND NOT a:Community AND NOT b:Community
+RETURN coalesce(a.name, a.id) AS source,
+       coalesce(b.name, b.id) AS target,
+       type(r) AS relation,
+       r.timestamp AS timestamp,
+       r.source_id AS source_id
+ORDER BY r.timestamp ASC
+""".strip()
+
 
 class HealthResponse(BaseModel):
     """Health check payload reporting API and Neo4j status."""
@@ -139,6 +170,27 @@ class SubgraphResponse(BaseModel):
 
     nodes: list[SubgraphNode]
     edges: list[SubgraphEdge]
+
+
+class MonthlyActivityPoint(BaseModel):
+    """Monthly aggregated event count for temporal overview charts."""
+
+    month: str
+    count: int
+
+
+class StatsResponse(BaseModel):
+    """Read-only knowledge graph overview metrics."""
+
+    documents: int
+    entities: int
+    edges: int
+    sources: dict[str, int]
+    entity_names: list[str]
+    start_date: str | None = None
+    end_date: str | None = None
+    monthly_activity: list[MonthlyActivityPoint]
+    recent_events: list[SubgraphEdge]
 
 
 class ChatRequest(BaseModel):
@@ -278,6 +330,19 @@ def _fetch_subgraph_tx(
     return [dict(row) for row in result]
 
 
+def _fetch_stats_tx(tx) -> dict[str, Any]:
+    doc_row = tx.run(STATS_DOCS_QUERY).single()
+    entity_rows = list(tx.run(STATS_ENTITIES_QUERY))
+    edge_rows = [dict(row) for row in tx.run(STATS_EDGES_QUERY)]
+    return {
+        "doc_summary": dict(doc_row) if doc_row is not None else {},
+        "entity_names": [
+            str(row["label"]) for row in entity_rows if row.get("label")
+        ],
+        "edges": edge_rows,
+    }
+
+
 app = FastAPI(
     title="ChronoGraph API",
     description="Temporal GraphRAG API for enterprise forensics",
@@ -286,7 +351,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -357,6 +426,64 @@ def health() -> HealthResponse | JSONResponse:
         return JSONResponse(status_code=503, content=payload.model_dump())
 
     return HealthResponse(status="ok", neo4j="connected")
+
+
+@app.get("/stats", response_model=StatsResponse)
+def get_stats(
+    driver: Driver = Depends(get_db_driver),
+) -> StatsResponse:
+    """Return read-only graph counts, monthly activity, and recent domain events."""
+    raw = _execute_read_or_503(driver, _fetch_stats_tx)
+    doc_summary = raw.get("doc_summary") or {}
+    source_counts = Counter(
+        str(src).strip().lower()
+        for src in (doc_summary.get("sources") or [])
+        if str(src).strip()
+    )
+
+    edges = list(raw.get("edges") or [])
+    edges.sort(key=lambda row: timestamp_sort_key(row.get("timestamp")))
+
+    monthly_counts: Counter[str] = Counter()
+    recent_events: list[SubgraphEdge] = []
+    for row in edges:
+        ts_iso = serialise_timestamp(row.get("timestamp")) or ""
+        if len(ts_iso) >= 7 and ts_iso[4] == "-":
+            monthly_counts[ts_iso[:7]] += 1
+
+    for row in reversed(edges[-10:]):
+        recent_events.append(
+            SubgraphEdge(
+                source=str(row["source"]),
+                target=str(row["target"]),
+                relation=str(row["relation"]),
+                timestamp=serialise_timestamp(row.get("timestamp")) or "",
+                source_id=row.get("source_id"),
+            )
+        )
+
+    start_date = serialise_timestamp(doc_summary.get("min_ts"))
+    end_date = serialise_timestamp(doc_summary.get("max_ts"))
+    if start_date is None and edges:
+        start_date = serialise_timestamp(edges[0].get("timestamp"))
+    if end_date is None and edges:
+        end_date = serialise_timestamp(edges[-1].get("timestamp"))
+
+    entity_names = list(raw.get("entity_names") or [])
+    return StatsResponse(
+        documents=int(doc_summary.get("documents") or 0),
+        entities=len(entity_names),
+        edges=len(edges),
+        sources=dict(sorted(source_counts.items())),
+        entity_names=entity_names[:25],
+        start_date=start_date,
+        end_date=end_date,
+        monthly_activity=[
+            MonthlyActivityPoint(month=month, count=count)
+            for month, count in sorted(monthly_counts.items())
+        ],
+        recent_events=recent_events,
+    )
 
 
 @app.get("/source/{source_id}", response_model=SourceResponse)

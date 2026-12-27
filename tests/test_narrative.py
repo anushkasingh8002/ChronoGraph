@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+from pathlib import Path
+import subprocess
 import sys
 import types
 from typing import Any
+import warnings
 
 import pytest
 
@@ -240,3 +243,21 @@ def test_check_citations_validates_community_summary_source_ids(
         "Unverified claim [slack-fake-1]."
     )
     assert mod.check_citations(answer, community_events) == ["slack-fake-1"]
+
+
+def test_importing_backend_llm_emits_no_pydantic_v1_warning(narrative_module) -> None:
+    if importlib.util.find_spec("langchain_openai") is not None:
+        repo_root = Path(__file__).resolve().parent.parent
+        proc = subprocess.run(
+            [sys.executable, "-W", "error", "-c", "import backend.app.llm"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stderr
+    else:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            importlib.reload(importlib.import_module("backend.app.llm"))
+        assert caught == []
