@@ -1,0 +1,882 @@
+[
+  {
+    "id": "slack-2022-01-10-0001",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-01-10T09:15:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1641806100",
+    "text": "Our Q4 AWS invoice jumped 34% quarter-over-quarter, mostly driven by NAT Gateway data processing and RDS Multi-AZ instances. We need a FinOps review before Q2 budgeting."
+  },
+  {
+    "id": "slack-2022-01-14-0002",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-01-14T11:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1642159800",
+    "text": "AWS NAT Gateway pricing and EKS control plane upgrades have been eating our infra bandwidth for months. We should evaluate GCP and GKE Autopilot as a serious alternative."
+  },
+  {
+    "id": "slack-2022-01-19-0003",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-01-19T14:20:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1642602000",
+    "text": "Let's not jump straight to another cloud yet. AWS IAM, CloudWatch, and our Route53 failover runbooks are battle-tested, and fixing our VPC endpoints on AWS could save 15% without a migration."
+  },
+  {
+    "id": "slack-2022-01-25-0004",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-01-25T16:05:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1643126700",
+    "text": "Reminder that the espresso machine on the 4th floor is getting descaled tomorrow morning between 8:30 and 9:30, so grab coffee before standup."
+  },
+  {
+    "id": "slack-2022-02-03-0005",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-02-03T10:12:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1643883120",
+    "text": "Our AWS Redshift cluster hit CPU saturation during morning analytics runs again. Maintaining Redshift vacuum schedules and EMR Spark clusters is costing us two days of data engineering every sprint."
+  },
+  {
+    "id": "slack-2022-02-11-0006",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-02-11T15:40:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1644594000",
+    "text": "Marcus, try running last week's billing parquet exports in Google Cloud BigQuery. Serverless slot pricing on GCP could eliminate idle Redshift nodes completely."
+  },
+  {
+    "id": "slack-2022-02-18-0007",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-02-18T09:50:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1645177800",
+    "text": "Does anyone have a good mechanical keyboard wrist rest recommendation? My old foam one finally flattened out."
+  },
+  {
+    "id": "slack-2022-03-02-0008",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-03-02T13:25:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1646227500",
+    "text": "Even after turning on S3 gateway endpoints, Amazon Web Services bills are up another 11% this quarter. Please open a formal cost spike ticket so we can track AWS vs GCP unit economics."
+  },
+  {
+    "id": "slack-2022-03-15-0009",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-03-15T11:10:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1647342600",
+    "text": "Finished the early BigQuery prototype on GCP: our 90-day attribution query ran in 14 seconds compared to 6 minutes on AWS Redshift, at roughly one-third the compute cost."
+  },
+  {
+    "id": "slack-2022-03-24-0010",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-03-24T17:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1648141200",
+    "text": "BigQuery speed looks great, but moving core transactional Postgres off AWS RDS carries real downtime risk. We cannot touch production databases without proving zero-downtime replication."
+  },
+  {
+    "id": "slack-2022-04-06-0011",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-04-06T12:05:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1649246700",
+    "text": "Team lunch today is Thai food in the courtyard at 12:30. Let me know if you have any allergies before I submit the group order."
+  },
+  {
+    "id": "slack-2022-04-19-0012",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-04-19T14:55:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1650380100",
+    "text": "I reviewed the early GKE sandbox setup and I am still skeptical of GCP for our latency-sensitive APIs. AWS ALB and RDS Read Replicas are predictable, whereas our team has zero production ops experience on GCP."
+  },
+  {
+    "id": "slack-2022-05-04-0013",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-05-04T10:30:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1651660200",
+    "text": "Spent four hours debugging EKS 1.22 node-group CNI IP exhaustion on AWS today. Native VPC aliasing in GKE on GCP avoids this entire class of operational failures."
+  },
+  {
+    "id": "slack-2022-05-17-0014",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-05-17T16:15:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1652804100",
+    "text": "Heads up that I will be out on PTO from May 23 to May 27. Please route urgent vendor invoices to finance-ops while I am away."
+  },
+  {
+    "id": "slack-2022-06-08-0015",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-06-08T09:45:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1654681500",
+    "text": "Our Terraform state is currently one giant AWS workspace with 400+ resources. Before we consider any AWS-to-GCP move, we must modularise state boundaries or a bad apply could take down prod."
+  },
+  {
+    "id": "slack-2022-06-22-0016",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-06-22T15:10:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1655910600",
+    "text": "If we ever migrate analytics off Amazon Web Services, we should refactor EMR jobs into Dataflow instead of doing a lift-and-shift of legacy Spark scripts onto Dataproc."
+  },
+  {
+    "id": "slack-2022-07-05-0017",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-07-05T11:20:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1657020000",
+    "text": "Welcome to our new design intern joining the product squad this week! Say hello in #general when you get a chance."
+  },
+  {
+    "id": "slack-2022-07-19-0018",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-07-19T13:40:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1658238000",
+    "text": "AWS Savings Plans expire in Q2 2023, which actually gives us a natural window to benchmark total cost. Still, I believe staying on AWS with Graviton3 instances is lower risk than migrating to GCP."
+  },
+  {
+    "id": "slack-2022-08-03-0019",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-08-03T10:05:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1659521100",
+    "text": "Agreed on timing: our AWS Enterprise Discount Program renews next summer. If we want to evaluate GCP, we need a clear TCO spreadsheet that factors in dual-cloud overlap costs."
+  },
+  {
+    "id": "slack-2022-08-18-0020",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-08-18T14:30:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1660833000",
+    "text": "I am drafting an initial architecture proposal to evaluate migrating our core platform from AWS to GCP ahead of next year's AWS contract renewal."
+  },
+  {
+    "id": "slack-2022-09-01-0021",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-09-01T16:50:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1662051000",
+    "text": "Can someone check the office Wi-Fi access point near room 3B? Video calls keep dropping on the 5 GHz band."
+  },
+  {
+    "id": "slack-2022-09-14-0022",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-09-14T09:35:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1663148100",
+    "text": "Redshift concurrency scaling added another $4,200 last month alone. Moving our analytics warehouse to BigQuery on GCP would pay back the engineering effort inside six months."
+  },
+  {
+    "id": "slack-2022-09-29-0023",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-09-29T15:15:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1664464500",
+    "text": "Compute savings on GCP look nice on paper, but nobody has modelled cross-region and internet egress fees yet. AWS CloudFront plus S3 transfer pricing is much better understood for our video exports."
+  },
+  {
+    "id": "slack-2022-10-12-0024",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-10-12T11:45:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1665575100",
+    "text": "Good catch Priya. We cannot sign off on any GCP proposal until we see exact egress numbers, dual-cloud burn rate during migration, and a SOC2 control mapping."
+  },
+  {
+    "id": "slack-2022-10-25-0025",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-10-25T17:10:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1666717800",
+    "text": "Halloween costume contest is next Monday at 4 PM in the main atrium. Prizes for best solo and team costumes!"
+  },
+  {
+    "id": "slack-2022-11-07-0026",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-11-07T10:25:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1667816700",
+    "text": "Just shared the preliminary AWS-to-GCP evaluation doc. GCP Workload Identity, GKE Autopilot, and BigQuery together cut projected infra spend by ~30% and eliminate our EKS maintenance overhead."
+  },
+  {
+    "id": "slack-2022-11-18-0027",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-11-18T14:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1668780000",
+    "text": "Looking at Arjun's evaluation doc, my biggest migration risk concern is auth session continuity and Postgres cutover from RDS to Cloud SQL. Any cutover longer than 60 seconds violates our SLA."
+  },
+  {
+    "id": "slack-2022-12-01-0028",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-12-01T12:15:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1669896900",
+    "text": "Also in that evaluation doc: we currently push 45 TB/month of egress to customers. Moving from AWS to GCP without a custom Cloud CDN interconnect discount will blow up our networking budget."
+  },
+  {
+    "id": "slack-2022-12-14-0029",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-12-14T16:40:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1671036000",
+    "text": "Friendly reminder to submit your end-of-year expense reports before December 22 so payroll can process reimbursements before the winter break."
+  },
+  {
+    "id": "slack-2023-01-09-0030",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-01-09T09:50:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1673257800",
+    "text": "Kicking off 2023 architecture planning: I formally propose we migrate core services and analytics from AWS to GCP in H2 2023, gated on egress pricing and zero-downtime DB cutover validation."
+  },
+  {
+    "id": "slack-2023-01-17-0031",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-01-17T11:20:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1673954400",
+    "text": "Strong +1 to Arjun's GCP proposal from the data platform side. Keeping AWS Redshift and EMR costs us more every month we delay."
+  },
+  {
+    "id": "slack-2023-01-24-0032",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-01-24T15:05:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1674572700",
+    "text": "I still argue against migrating production workloads to GCP right now. Re-building all PagerDuty and Prometheus alerting around Google Cloud Operations while we have Q1 reliability OKRs is risky."
+  },
+  {
+    "id": "slack-2023-02-02-0033",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-02-02T10:30:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1675333800",
+    "text": "Agreed with Priya on risk sequencing. Even if we pick GCP, we cannot do a big-bang cutover; we need logical replication from AWS RDS to Cloud SQL and automated rollback tests first."
+  },
+  {
+    "id": "slack-2023-02-08-0034",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-02-08T13:15:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1675862100",
+    "text": "Anyone joining Friday's board game night after work? Trying to get a headcount for pizza."
+  },
+  {
+    "id": "slack-2023-02-15-0035",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-02-15T14:45:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1676472300",
+    "text": "I got preliminary enterprise quotes from both AWS and Google Cloud. AWS offered a 12% renewal discount, whereas GCP offered a 28% Committed Use Discount if we commit a 3-year baseline."
+  },
+  {
+    "id": "slack-2023-02-21-0036",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-02-21T16:10:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1676995800",
+    "text": "That 28% GCP CUD only covers compute and Cloud SQL, not outbound data transfer. Under standard GCP egress rates, our networking bill doubles compared to AWS CloudFront."
+  },
+  {
+    "id": "slack-2023-02-27-0037",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-02-27T11:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1677495600",
+    "text": "Also flagged a hidden risk in our OIDC token issuer: our internal microservices validate AWS Cognito JWKS URLs. Moving to GCP requires dual-key validation so users aren't logged out mid-migration."
+  },
+  {
+    "id": "slack-2023-03-03-0038",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-03-03T10:15:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1677838500",
+    "text": "On the analytics side, we tested streaming CDC from Kafka into BigQuery Storage Write API on GCP and latency dropped under 5 seconds. AWS Redshift cannot match that without costly Spectrum workarounds."
+  },
+  {
+    "id": "slack-2023-03-07-0039",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-03-07T09:20:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1678180800",
+    "text": "Quick reminder that sprint retrospective is moving from Thursday 3 PM to Friday 11 AM this week."
+  },
+  {
+    "id": "slack-2023-03-10-0040",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-03-10T15:50:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1678463400",
+    "text": "I asked our GCP account team for a formal addendum covering Cloud CDN egress pricing and migration credits to offset dual-cloud run costs. Should have revised numbers next week."
+  },
+  {
+    "id": "slack-2023-03-13-0041",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-03-13T11:40:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1678707600",
+    "text": "Elena and I mapped out a blue-green DNS cutover plan using weighted Route53/Cloud DNS records so we can shift 5% traffic increments to GCP and fail back to AWS in under 30 seconds."
+  },
+  {
+    "id": "slack-2023-03-14-0042",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-03-14T10:42:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1678790520",
+    "text": "I am worried GCP egress pricing will hurt us. AWS is cheaper for our traffic."
+  },
+  {
+    "id": "slack-2023-03-17-0043",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-03-17T14:15:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1679062500",
+    "text": "Running a staging spike with pglogical from AWS RDS to GCP Cloud SQL next week. If replication lag exceeds 500ms under synthetic write load, I will recommend delaying any database move."
+  },
+  {
+    "id": "slack-2023-03-22-0044",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-03-22T16:30:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1679502600",
+    "text": "Did anyone leave a grey Patagonia vest in conference room 2A? Dropped it at the front desk."
+  },
+  {
+    "id": "slack-2023-03-28-0045",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-03-28T11:05:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1680001500",
+    "text": "Received the updated Google Cloud commercial proposal: 65% discount on Cloud CDN egress plus $120k in GCP migration credits to cover dual-running infrastructure during Q3-Q4."
+  },
+  {
+    "id": "slack-2023-04-03-0046",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-04-03T10:20:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1680517200",
+    "text": "Wait — let's verify the fine print on that GCP Cloud CDN egress addendum. Does it cover inter-region traffic between us-central1 and europe-west1, or only edge cache hits?"
+  },
+  {
+    "id": "slack-2023-04-07-0047",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-04-07T15:00:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1680879600",
+    "text": "Good news: Google Cloud confirmed the egress discount covers Cloud CDN cache-fill and our primary US multi-region tier. We also verified gcloud CLI workload identity works cleanly with our GitHub Actions."
+  },
+  {
+    "id": "slack-2023-04-12-0048",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-04-12T13:25:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1681305900",
+    "text": "Staging pglogical test between AWS RDS and GCP Cloud SQL hit 85ms p99 lag at 2x peak production TPS. However, sequence sync on failover still needs an automated pre-cutover check."
+  },
+  {
+    "id": "slack-2023-04-18-0049",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-04-18T17:10:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1681837800",
+    "text": "Please complete the annual security awareness training link in your inbox by Friday so compliance stops sending reminders."
+  },
+  {
+    "id": "slack-2023-04-24-0050",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-04-24T11:30:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1682335800",
+    "text": "Completed the Dataflow vs AWS EMR pipeline benchmark: running our nightly sessionisation DAG on GCP Dataflow cut runtime from 78 minutes to 22 minutes with zero cluster tuning."
+  },
+  {
+    "id": "slack-2023-05-02-0051",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-05-02T10:15:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1683022500",
+    "text": "I spent yesterday auditing the final GCP Cloud CDN egress addendum and running failover drills in staging. With the 65% CDN egress discount and Prometheus remote-write parity, GCP actually beats AWS on total cost."
+  },
+  {
+    "id": "slack-2023-05-05-0052",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-05-05T14:50:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1683298200",
+    "text": "To be explicit, I am changing my stance and now advocate for moving to GCP. My earlier egress pricing and observability objections are resolved as long as we keep the phased canary plan."
+  },
+  {
+    "id": "slack-2023-05-09-0053",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-05-09T09:40:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1683625200",
+    "text": "Huge milestone having Priya on board with GCP. I am updating ADR-2023-06 with the final egress numbers, Elena's sequence-check gate, and the phased Q3 migration schedule."
+  },
+  {
+    "id": "slack-2023-05-15-0054",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-05-15T16:20:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1684167600",
+    "text": "Anyone else having trouble getting Slack notifications on iOS after today's update, or is it just my phone?"
+  },
+  {
+    "id": "slack-2023-05-22-0055",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-05-22T11:10:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1684753800",
+    "text": "Finished our automated PostgreSQL sequence-sync script and dual-JWKS auth verifier in staging. I am comfortable moving forward with GCP provided each service passes the 10% canary soak test."
+  },
+  {
+    "id": "slack-2023-05-30-0056",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-05-30T15:00:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1685458800",
+    "text": "Legal and Security signed off on the GCP DPA and SOC2 bridge letter. Total projected 3-year savings moving from AWS to GCP is $410k even after transition overlap."
+  },
+  {
+    "id": "slack-2023-06-05-0057",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-06-05T10:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1685959200",
+    "text": "I have formally proposed ADR-2023-06: Migrate Core Production Workloads and Data Platform from AWS to GCP across three phased waves starting July 2023."
+  },
+  {
+    "id": "slack-2023-06-08-0058",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-06-08T14:30:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1686234600",
+    "text": "ADR-2023-06 is officially approved! We will migrate from AWS to GCP in three waves: foundation & networking in July, data platform in August-September, and core APIs in October-November."
+  },
+  {
+    "id": "slack-2023-06-12-0059",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-06-12T10:45:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1686566700",
+    "text": "Awesome news on the ADR-2023-06 approval. Kicking off BigQuery dataset schemas and GCS transfer jobs in Jira epic INFRA-200 this week."
+  },
+  {
+    "id": "slack-2023-06-16-0060",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-06-16T13:20:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1686921600",
+    "text": "Happy Friday! Bagels and fruit are set up in the kitchen for anyone in the office today."
+  },
+  {
+    "id": "slack-2023-06-21-0061",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-06-21T09:55:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1687341300",
+    "text": "Provisioning the base GCP organization, VPC peering, and Cloud NAT in Terraform today. Keeping AWS production untouched while Wave 1 runs in parallel."
+  },
+  {
+    "id": "slack-2023-06-28-0062",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-06-28T16:10:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1687968600",
+    "text": "Reminder for backend engineers: do not add new AWS-only SQS queues this sprint. Use the new Pub/Sub abstraction interface so services run cleanly on both AWS and GCP during cutover."
+  },
+  {
+    "id": "slack-2023-07-04-0063",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-07-04T11:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1688470200",
+    "text": "Our production GCP GKE Autopilot cluster in us-central1 passed CIS benchmark scans and Artifact Registry mirroring is live."
+  },
+  {
+    "id": "slack-2023-07-10-0064",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-07-10T15:25:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1689002700",
+    "text": "All-hands Q3 kickoff slides are in the shared drive. Please add any team shoutouts before 4 PM."
+  },
+  {
+    "id": "slack-2023-07-14-0065",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-07-14T10:50:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1689331800",
+    "text": "GCP Cloud Monitoring dashboards and Alertmanager webhooks are live in #infra-alerts. Latency parity with AWS CloudWatch looks solid."
+  },
+  {
+    "id": "slack-2023-07-20-0066",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-07-20T14:15:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1689862500",
+    "text": "Deployed the auth-gateway service to GCP staging with dual Cognito/Identity Platform JWKS checks. Token validation latency is down 4ms."
+  },
+  {
+    "id": "slack-2023-07-26-0067",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-07-26T12:00:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1690372800",
+    "text": "Started backfilling 18 TB of historical clickstream parquet files from AWS S3 to Google Cloud Storage via Storage Transfer Service."
+  },
+  {
+    "id": "slack-2023-08-01-0068",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-08-01T17:05:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1690909500",
+    "text": "Configured GCP Artifact Registry vulnerability scanning and Binary Authorization policies so our GKE deployments match our previous AWS ECR compliance controls."
+  },
+  {
+    "id": "slack-2023-08-07-0069",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-07T09:40:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1691401200",
+    "text": "Backfill to GCS finished ahead of schedule with checksum parity verified. Switching nightly BI dashboards to read from BigQuery in shadow mode this week."
+  },
+  {
+    "id": "slack-2023-08-11-0070",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-08-11T15:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1691767800",
+    "text": "First monthly GCP billing check-in: our migration credits covered 100% of Wave 1 and Wave 2 staging spend, keeping net burn flat while we run both AWS and GCP."
+  },
+  {
+    "id": "slack-2023-08-16-0071",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-08-16T11:20:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1692184800",
+    "text": "Completed the Cloud CDN cache-key tuning on GCP. Cache hit ratio reached 91%, so origin egress is even lower than our March forecast."
+  },
+  {
+    "id": "slack-2023-08-21-0072",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-08-21T13:50:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1692625800",
+    "text": "Does anyone know the password for the guest Wi-Fi? Visiting candidate is asking."
+  },
+  {
+    "id": "slack-2023-08-25-0073",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-25T10:15:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1692958500",
+    "text": "Two weeks of shadow validation between AWS Redshift and GCP BigQuery passed with zero row mismatches. Cutting BI dashboards over to BigQuery on Monday."
+  },
+  {
+    "id": "slack-2023-08-30-0074",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-08-30T15:40:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1693410000",
+    "text": "Hit a subtle bug during Cloud SQL connection-pool load testing: PgBouncer max_client_conn defaulted too low on GKE sidecars, causing transient 503s at 80% load. Fixing before canary."
+  },
+  {
+    "id": "slack-2023-09-04-0075",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-04T09:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1693819800",
+    "text": "Good catch Elena. Verified the updated Cloud SQL Auth Proxy sidecar pool settings under chaos testing on GCP — zero 503s even during failover."
+  },
+  {
+    "id": "slack-2023-09-08-0076",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-09-08T16:00:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1694188800",
+    "text": "All production analytics workloads and Dataflow ETL pipelines are now 100% live on GCP BigQuery. Putting AWS Redshift into read-only snapshot freeze before shutdown."
+  },
+  {
+    "id": "slack-2023-09-12-0077",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-09-12T12:10:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1694520600",
+    "text": "Reviewed our September mid-month burn report: GCP migration credits continue to cover dual-cloud staging overlap while AWS Redshift shutdown begins."
+  },
+  {
+    "id": "slack-2023-09-15-0078",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-09-15T10:35:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1694774100",
+    "text": "Starting Wave 3 canary: routing 10% of read-only API traffic from AWS ALB to GCP Cloud Load Balancing and GKE today."
+  },
+  {
+    "id": "slack-2023-09-19-0079",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-09-19T14:25:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1695133500",
+    "text": "10% GCP canary ran cleanly for 72 hours with p99 latency 18ms lower than AWS EKS. Ready to test the write-path database cutover rehearsal in staging."
+  },
+  {
+    "id": "slack-2023-09-25-0080",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-25T11:15:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1695640500",
+    "text": "Ran the production rollback drill at 6 AM: flipped DNS weight back from GCP to AWS in 22 seconds with zero dropped requests."
+  },
+  {
+    "id": "slack-2023-09-29-0081",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-09-29T16:40:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1696005600",
+    "text": "Reminder: company offsite survey closes tonight at 6 PM. Vote for coastal vs mountain cabin!"
+  },
+  {
+    "id": "slack-2023-10-03-0082",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-10-03T10:00:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1696327200",
+    "text": "Shutting down AWS Redshift and EMR saved $19,400 in September alone. Green light from leadership for the Wave 3 Cloud SQL primary cutover window on October 14."
+  },
+  {
+    "id": "slack-2023-10-06-0083",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-06T15:10:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1696605000",
+    "text": "Bumped GCP traffic split to 50% for stateless services and enabled Redis Memorystore dual-warming ahead of the Cloud SQL cutover."
+  },
+  {
+    "id": "slack-2023-10-10-0084",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-10-10T11:45:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1696938300",
+    "text": "Verified GCP Cloud SQL automated backups and regional HA failover in us-central1 ahead of Saturday's AWS RDS cutover window."
+  },
+  {
+    "id": "slack-2023-10-14-0085",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-14T06:28:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1697264880",
+    "text": "Maintenance window update: paused writes on AWS RDS, confirmed zero replication lag to GCP Cloud SQL, promoted Cloud SQL primary, and shifted 100% API traffic to GCP in 38 seconds total!"
+  },
+  {
+    "id": "slack-2023-10-14-0086",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-10-14T08:00:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1697270400",
+    "text": "Two hours post-cutover on GCP: error rate is 0.01%, p95 latency improved 15%, and Cloud CDN egress metrics are right on budget. Keeping AWS RDS in reverse-replication standby for 7 days."
+  },
+  {
+    "id": "slack-2023-10-18-0087",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-10-18T13:15:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1697634900",
+    "text": "Switched BigQuery CDC connectors to ingest directly from the promoted GCP Cloud SQL primary and Pub/Sub topics. Zero AWS dependencies left in the data pipeline."
+  },
+  {
+    "id": "slack-2023-10-23-0088",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-23T16:30:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1698078600",
+    "text": "Team dinner on Thursday is confirmed at 7 PM at Nopa—check the calendar invite for the address."
+  },
+  {
+    "id": "slack-2023-10-26-0089",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-10-26T10:20:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1698315600",
+    "text": "Cut over the remaining background worker deployments and webhook queues from AWS ECS to GCP Cloud Run and GKE."
+  },
+  {
+    "id": "slack-2023-10-31-0090",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-10-31T14:55:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1698764100",
+    "text": "Two-week stability checkpoint on GCP passed cleanly. We can safely drop AWS RDS standby replicas after taking final compliance snapshots."
+  },
+  {
+    "id": "slack-2023-11-03-0091",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-11-03T11:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1699011000",
+    "text": "Beginning formal AWS account teardown sequence this month: snapshot RDS, archive cold S3 buckets, and terminate idle EKS node groups and NAT Gateways."
+  },
+  {
+    "id": "slack-2023-11-07-0092",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-11-07T15:10:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1699369800",
+    "text": "Confirmed zero BI or ETL consumers left querying our frozen AWS Redshift snapshot—clearing Redshift for final teardown."
+  },
+  {
+    "id": "slack-2023-11-10-0093",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-11-10T10:40:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1699612800",
+    "text": "Decommissioned AWS EKS production clusters and legacy NAT Gateways in us-east-1 today. Only cold archive S3 and DNS redirect records remain on AWS."
+  },
+  {
+    "id": "slack-2023-11-14-0094",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-11-14T14:20:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1699971600",
+    "text": "Removed the legacy AWS dual-write feature flags and Cognito fallback code paths from backend microservices now that GCP Identity Platform is 100% authoritative."
+  },
+  {
+    "id": "slack-2023-11-17-0095",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-11-17T16:45:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1700239500",
+    "text": "Thanksgiving holiday schedule: office is closed Thursday and Friday next week, and non-urgent deployments are frozen starting Wednesday noon."
+  },
+  {
+    "id": "slack-2023-11-22-0096",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-11-22T11:05:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1700651100",
+    "text": "Verified our first full month exclusively on GCP production. Cloud CDN egress hit $1,900 vs $4,800 on our old AWS CloudFront setup, and GKE Autopilot scaled Black Friday traffic smoothly."
+  },
+  {
+    "id": "slack-2023-11-28-0097",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-11-28T13:30:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1701178200",
+    "text": "Deleted the temporary AWS S3 staging transfer buckets and revoked cross-cloud IAM keys after confirming BigQuery retention policies."
+  },
+  {
+    "id": "slack-2023-12-01-0098",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-12-01T10:00:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1701424800",
+    "text": "November cloud invoice is in: total infra spend dropped 29% compared to our May AWS baseline, beating our ADR-2023-06 cost target."
+  },
+  {
+    "id": "slack-2023-12-04-0099",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-12-04T15:20:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1701703200",
+    "text": "Started final AWS staging VPC and security-group cleanup after confirming all workloads have run cleanly on GCP for seven weeks."
+  },
+  {
+    "id": "slack-2023-12-06-0100",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-12-06T11:45:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1701863100",
+    "text": "Published the AWS-to-GCP migration post-mortem notes: modularising Terraform state and running the pglogical dry-runs were what saved us from cutover downtime."
+  },
+  {
+    "id": "slack-2023-12-08-0101",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-08T14:10:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1702044600",
+    "text": "Glad I pushed hard on the GCP egress math back in March—getting the Cloud CDN discount locked in before approval made all the difference. Happy with how GCP is running now."
+  },
+  {
+    "id": "slack-2023-12-11-0102",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-12-11T09:50:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1702288200",
+    "text": "BigQuery BI queries are running 4x faster than our old AWS Redshift cluster while costing 42% less per month."
+  },
+  {
+    "id": "slack-2023-12-12-0103",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-12T16:00:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1702396800",
+    "text": "Anyone interested in joining the winter 5K charity run next Saturday morning? We have a team registration code."
+  },
+  {
+    "id": "slack-2023-12-13-0104",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-12-13T11:15:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1702466100",
+    "text": "Archived the remaining AWS Terraform root modules and closed out ADR-2023-06 implementation tracking."
+  },
+  {
+    "id": "slack-2023-12-14-0105",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-12-14T15:35:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1702568100",
+    "text": "Closed out the AWS Enterprise Support contract effective December 31 and updated our SOC2 vendor register to list Google Cloud as primary infrastructure provider."
+  },
+  {
+    "id": "slack-2023-12-15-0106",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-12-15T12:20:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1702642800",
+    "text": "Found a pair of AirPods near the whiteboard in the kitchen—ping me if they are yours."
+  },
+  {
+    "id": "slack-2023-12-16-0107",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-12-16T10:30:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1702722600",
+    "text": "Documented all BigQuery slot reservations and Dataflow alert thresholds in the engineering handbook so new hires understand our GCP data architecture."
+  },
+  {
+    "id": "slack-2023-12-17-0108",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-12-17T14:00:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1702821600",
+    "text": "Remember to update your laptop OS before the year-end break if IT hasn't pushed the security patch to you yet."
+  },
+  {
+    "id": "slack-2023-12-18-0109",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-18T11:10:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1702897800",
+    "text": "Final check on AWS route53 healthcheck DNS redirects: all legacy domains now resolve directly through GCP Cloud DNS."
+  },
+  {
+    "id": "slack-2023-12-19-0110",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-12-19T16:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1703003400",
+    "text": "Wrapped up the 2023 infrastructure retrospective—the AWS-to-GCP migration is officially complete, under budget, and with zero customer-facing downtime."
+  }
+]
