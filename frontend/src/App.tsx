@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { investigate, type ChatResponse } from './services/api'
 import {
   Activity,
   ArrowUpRight,
@@ -46,12 +46,35 @@ function App() {
   const [activePage, setActivePage] = useState('Overview')
   const [query, setQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
+  const [chatResponse, setChatResponse] = useState<ChatResponse | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [sessionId] = useState(() => crypto.randomUUID())
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!query.trim()) return
-    setSubmittedQuery(query.trim())
+
+    const question = query.trim()
+    if (!question || isLoading) return
+
+    setSubmittedQuery(question)
     setActivePage('Investigate')
+    setIsLoading(true)
+    setApiError('')
+    setChatResponse(null)
+
+    try {
+      const response = await investigate(question, sessionId)
+      setChatResponse(response)
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to connect to ChronoGraph backend.',
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -105,10 +128,10 @@ function App() {
         <div className="mt-auto border-t border-white/[0.07] p-4">
           <div className="rounded-xl border border-emerald-400/10 bg-emerald-400/[0.04] p-3">
             <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
-              <ShieldCheck size={15} /> Local demo mode
+              <ShieldCheck size={15} /> API integration added
             </div>
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-              Interface preview. Backend connection will be configured separately.
+              Investigation requests use the FastAPI endpoint. Live results require an available backend and database.
             </p>
           </div>
           <div className="mt-4 flex items-center gap-3 px-2">
@@ -171,8 +194,12 @@ function App() {
                   placeholder="e.g. Why did we migrate from AWS to GCP?"
                   className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600"
                 />
-                <button type="submit" className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-500">
-                  Investigate <Send size={14} />
+                <button
+                  type="submit"
+                  disabled={!query.trim() || isLoading}
+                  className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isLoading ? 'Investigating...' : 'Investigate'} <Send size={14} />
                 </button>
               </form>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -186,10 +213,115 @@ function App() {
           </section>
 
           {submittedQuery && activePage === 'Investigate' && (
-            <section className="mb-8 rounded-xl border border-blue-400/20 bg-blue-500/[0.05] p-5">
-              <p className="text-[10px] font-semibold tracking-widest text-blue-300">CURRENT INVESTIGATION</p>
-              <p className="mt-2 text-sm text-white">{submittedQuery}</p>
-              <p className="mt-2 text-xs text-slate-400">Query captured in the interface. Connect the ChronoGraph API to retrieve evidence and generate a grounded answer.</p>
+            <section className="mb-8 space-y-4">
+              <div className="rounded-xl border border-blue-400/20 bg-blue-500/[0.05] p-5">
+                <p className="text-[10px] font-semibold tracking-widest text-blue-300">
+                  CURRENT INVESTIGATION
+                </p>
+                <p className="mt-2 text-sm text-white">{submittedQuery}</p>
+              </div>
+
+              {isLoading && (
+                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d121d] p-6 text-sm text-slate-300">
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-400 border-t-transparent" />
+                  ChronoGraph is analysing temporal evidence...
+                </div>
+              )}
+
+              {apiError && (
+                <div className="rounded-xl border border-red-400/20 bg-red-500/[0.06] p-5">
+                  <p className="text-sm font-semibold text-red-300">
+                    Investigation failed
+                  </p>
+                  <p className="mt-2 text-sm text-red-200/80">{apiError}</p>
+                </div>
+              )}
+
+              {chatResponse && (
+                <>
+                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/[0.04] p-5">
+                    <div className="mb-3 flex items-center gap-2">
+                      <BrainCircuit size={17} className="text-emerald-300" />
+                      <h3 className="text-sm font-semibold text-white">
+                        AI Investigation Report
+                      </h3>
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-slate-300">
+                      {chatResponse.answer}
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="rounded-xl border border-white/10 bg-[#0d121d] p-4">
+                      <p className="text-xs text-slate-400">Timeline events</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">
+                        {chatResponse.events.length}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-[#0d121d] p-4">
+                      <p className="text-xs text-slate-400">Graph entities</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">
+                        {chatResponse.graph.nodes.length}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-[#0d121d] p-4">
+                      <p className="text-xs text-slate-400">Relationships</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">
+                        {chatResponse.graph.edges.length}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-[#0d121d] p-5">
+                    <h3 className="mb-4 text-sm font-semibold text-white">
+                      Chronological Evidence
+                    </h3>
+                    {chatResponse.events.length === 0 ? (
+                      <p className="text-sm text-slate-400">
+                        No matching events were found in the connected knowledge base.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {chatResponse.events.map((item, index) => (
+                          <div key={`${item.source_id}-${index}`} className="border-l-2 border-blue-400/40 pl-4">
+                            <p className="text-xs text-blue-300">{item.timestamp}</p>
+                            <p className="mt-1 text-sm text-white">
+                              {item.person} — {item.relation} — {item.technology}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              Source: {item.source_id}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-[#0d121d] p-5">
+                    <h3 className="mb-3 text-sm font-semibold text-white">
+                      Source Citations
+                    </h3>
+                    {chatResponse.citations.length === 0 ? (
+                      <p className="text-xs text-slate-400">
+                        No citations returned for this investigation.
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {chatResponse.citations.map((citation) => (
+                          <span key={citation} className="rounded-md border border-blue-400/20 bg-blue-500/10 px-3 py-1.5 text-xs text-blue-200">
+                            {citation}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {chatResponse.invalid_citations.length > 0 && (
+                      <p className="mt-3 text-xs text-amber-300">
+                        Some citations could not be validated: {chatResponse.invalid_citations.join(', ')}
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
             </section>
           )}
 
@@ -286,7 +418,7 @@ function App() {
 
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-5 text-[10px] text-slate-600">
             <span>ChronoGraph · Temporal GraphRAG for Enterprise Forensics</span>
-            <span className="flex items-center gap-1.5"><ShieldCheck size={12} /> Demo interface · Backend not connected</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck size={12} /> API integrated · Live results require backend and Neo4j</span>
           </footer>
         </div>
       </main>
