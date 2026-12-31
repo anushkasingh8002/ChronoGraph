@@ -1,0 +1,548 @@
+[
+  {
+    "id": "slack-2022-01-14-0002",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-01-14T11:30:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1642159800",
+    "text": "AWS NAT Gateway pricing and EKS control plane upgrades have been eating our infra bandwidth for months. We should evaluate GCP and GKE Autopilot as a serious alternative.",
+    "expected_triples": [
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "AWS",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-01-19-0003",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-01-19T14:20:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1642602000",
+    "text": "Let's not jump straight to another cloud yet. AWS IAM, CloudWatch, and our Route53 failover runbooks are battle-tested, and fixing our VPC endpoints on AWS could save 15% without a migration.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-01-25-0004",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-01-25T16:05:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1643126700",
+    "text": "Reminder that the espresso machine on the 4th floor is getting descaled tomorrow morning between 8:30 and 9:30, so grab coffee before standup.",
+    "expected_triples": []
+  },
+  {
+    "id": "slack-2022-02-03-0005",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-02-03T10:12:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1643883120",
+    "text": "Our AWS Redshift cluster hit CPU saturation during morning analytics runs again. Maintaining Redshift vacuum schedules and EMR Spark clusters is costing us two days of data engineering every sprint.",
+    "expected_triples": [
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "Redshift",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-03-15-0009",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-03-15T11:10:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1647342600",
+    "text": "Finished the early BigQuery prototype on GCP: our 90-day attribution query ran in 14 seconds compared to 6 minutes on AWS Redshift, at roughly one-third the compute cost.",
+    "expected_triples": [
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "BigQuery",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-04-06-0011",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-04-06T12:05:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1649246700",
+    "text": "Team lunch today is Thai food in the courtyard at 12:30. Let me know if you have any allergies before I submit the group order.",
+    "expected_triples": []
+  },
+  {
+    "id": "slack-2022-04-19-0012",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2022-04-19T14:55:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1650380100",
+    "text": "I reviewed the early GKE sandbox setup and I am still skeptical of GCP for our latency-sensitive APIs. AWS ALB and RDS Read Replicas are predictable, whereas our team has zero production ops experience on GCP.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "GCP",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-06-22-0016",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2022-06-22T15:10:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1655910600",
+    "text": "If we ever migrate analytics off Amazon Web Services, we should refactor EMR jobs into Dataflow instead of doing a lift-and-shift of legacy Spark scripts onto Dataproc.",
+    "expected_triples": [
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "Dataflow",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2022-11-18-0027",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2022-11-18T14:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1668780000",
+    "text": "Looking at Arjun's evaluation doc, my biggest migration risk concern is auth session continuity and Postgres cutover from RDS to Cloud SQL. Any cutover longer than 60 seconds violates our SLA.",
+    "expected_triples": [
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "RDS",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "Cloud SQL",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-01-09-0030",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-01-09T09:50:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1673257800",
+    "text": "Kicking off 2023 architecture planning: I formally propose we migrate core services and analytics from AWS to GCP in H2 2023, gated on egress pricing and zero-downtime DB cutover validation.",
+    "expected_triples": [
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "GCP",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-02-08-0034",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-02-08T13:15:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1675862100",
+    "text": "Anyone joining Friday's board game night after work? Trying to get a headcount for pizza.",
+    "expected_triples": []
+  },
+  {
+    "id": "slack-2023-03-14-0042",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-03-14T10:42:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1678790520",
+    "text": "I am worried GCP egress pricing will hurt us. AWS is cheaper for our traffic.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ARGUED_AGAINST",
+        "object": "GCP",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-05-05-0052",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-05-05T14:50:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1683298200",
+    "text": "To be explicit, I am changing my stance and now advocate for moving to GCP. My earlier egress pricing and observability objections are resolved as long as we keep the phased canary plan.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-06-05-0057",
+    "source": "slack",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-06-05T10:00:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1685959200",
+    "text": "I have formally proposed ADR-2023-06: Migrate Core Production Workloads and Data Platform from AWS to GCP across three phased waves starting July 2023.",
+    "expected_triples": [
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "PROPOSED",
+        "object": "ADR-2023-06",
+        "object_type": "Decision"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-06-08-0058",
+    "source": "slack",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-06-08T14:30:00Z",
+    "url": "https://example.slack.com/archives/C02ARCH/p1686234600",
+    "text": "ADR-2023-06 is officially approved! We will migrate from AWS to GCP in three waves: foundation & networking in July, data platform in August-September, and core APIs in October-November.",
+    "expected_triples": [
+      {
+        "subject": "Sofia Alvarez",
+        "subject_type": "Person",
+        "relation": "APPROVED",
+        "object": "ADR-2023-06",
+        "object_type": "Decision"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-08-21-0072",
+    "source": "slack",
+    "author": "Elena Rostova",
+    "timestamp": "2023-08-21T13:50:00Z",
+    "url": "https://example.slack.com/archives/C03GENERAL/p1692625800",
+    "text": "Does anyone know the password for the guest Wi-Fi? Visiting candidate is asking.",
+    "expected_triples": []
+  },
+  {
+    "id": "slack-2023-09-08-0076",
+    "source": "slack",
+    "author": "Marcus Chen",
+    "timestamp": "2023-09-08T16:00:00Z",
+    "url": "https://example.slack.com/archives/C04DATA/p1694188800",
+    "text": "All production analytics workloads and Dataflow ETL pipelines are now 100% live on GCP BigQuery. Putting AWS Redshift into read-only snapshot freeze before shutdown.",
+    "expected_triples": [
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "BigQuery",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "Dataflow",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "slack-2023-12-08-0101",
+    "source": "slack",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-08T14:10:00Z",
+    "url": "https://example.slack.com/archives/C01INFRA/p1702044600",
+    "text": "Glad I pushed hard on the GCP egress math back in March—getting the Cloud CDN discount locked in before approval made all the difference. Happy with how GCP is running now.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "ADVOCATED_FOR",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2022-03-10-0003",
+    "source": "git",
+    "author": "Priya Nair",
+    "timestamp": "2022-03-10T16:20:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/c3d4e5f",
+    "text": "perf(aws): enable S3 and DynamoDB VPC gateway endpoints to curb AWS NAT Gateway data transfer charges",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2022-07-12-0006",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2022-07-12T10:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/e5f6a7b",
+    "text": "chore(deps): bump prettier from 2.6.2 to 2.7.1 in frontend config",
+    "expected_triples": []
+  },
+  {
+    "id": "git-2023-01-20-0010",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-01-20T14:45:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/288",
+    "text": "feat(auth): support dual JWKS key rotation so microservices validate both AWS Cognito and GCP Identity Platform tokens",
+    "expected_triples": [
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "Cognito",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "Identity Platform",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2023-03-23-0013",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-03-23T12:40:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/312",
+    "text": "feat(db-migration): add staging pglogical replication harness from AWS RDS PostgreSQL to GCP Cloud SQL",
+    "expected_triples": [
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "Cloud SQL",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2023-07-05-0022",
+    "source": "git",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-07-05T10:25:00Z",
+    "url": "https://github.com/chronograph-org/platform/commit/84c5d6e",
+    "text": "feat(gke): deploy production GKE Autopilot cluster in us-central1 with Workload Identity and Artifact Registry",
+    "expected_triples": [
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "GKE",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2023-08-24-0028",
+    "source": "git",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-24T10:10:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/401",
+    "text": "feat(data): migrate dbt transformation models from AWS Redshift SQL dialect to GCP BigQuery Standard SQL",
+    "expected_triples": [
+      {
+        "subject": "Marcus Chen",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "BigQuery",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "git-2023-10-14-0036",
+    "source": "git",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-14T07:15:00Z",
+    "url": "https://github.com/chronograph-org/platform/pull/436",
+    "text": "feat(cutover): promote GCP Cloud SQL primary from AWS RDS replication and route 100% API traffic to GCP",
+    "expected_triples": [
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "Cloud SQL",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Elena Rostova",
+        "subject_type": "Person",
+        "relation": "COMMITTED_CODE",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "jira-2022-04-04-0005",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2022-04-04T15:10:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-88",
+    "text": "OPS-88 [IT]: Provision developer MacBook Pro laptops and hardware tokens for two April engineering hires.",
+    "expected_triples": []
+  },
+  {
+    "id": "jira-2023-01-12-0013",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-01-12T10:20:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-163",
+    "text": "INFRA-163 [Proposal]: Formalise AWS-to-GCP migration proposal (ADR-2023-06) with phased rollout gates ahead of AWS EDP renewal.",
+    "expected_triples": [
+      {
+        "subject": "Arjun Mehta",
+        "subject_type": "Person",
+        "relation": "PROPOSED",
+        "object": "ADR-2023-06",
+        "object_type": "Decision"
+      }
+    ]
+  },
+  {
+    "id": "jira-2023-06-08-0022",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-06-08T15:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-200",
+    "text": "INFRA-200 [Epic]: Execute approved ADR-2023-06 AWS-to-GCP production migration across Waves 1, 2, and 3.",
+    "expected_triples": [
+      {
+        "subject": "Sofia Alvarez",
+        "subject_type": "Person",
+        "relation": "APPROVED",
+        "object": "ADR-2023-06",
+        "object_type": "Decision"
+      }
+    ]
+  },
+  {
+    "id": "jira-2023-09-26-0033",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-26T09:50:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-229",
+    "text": "INFRA-229 [Wave 3]: Execute scheduled rollback drill verifying <30s DNS failover between GCP and AWS.",
+    "expected_triples": [
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "GCP",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Priya Nair",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "AWS",
+        "object_type": "Technology"
+      }
+    ]
+  },
+  {
+    "id": "jira-2023-12-14-0044",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-12-14T15:50:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-269",
+    "text": "INFRA-269 [Vendor]: Terminate AWS Enterprise Support agreement and update SOC2 vendor inventory to Google Cloud.",
+    "expected_triples": [
+      {
+        "subject": "Sofia Alvarez",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "AWS",
+        "object_type": "Technology"
+      },
+      {
+        "subject": "Sofia Alvarez",
+        "subject_type": "Person",
+        "relation": "MENTIONED",
+        "object": "GCP",
+        "object_type": "Technology"
+      }
+    ]
+  }
+]

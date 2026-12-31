@@ -1,0 +1,13 @@
+[project]
+name = "chronograph"
+version = "0.1.0"
+description = "Temporal GraphRAG for Enterprise Forensics"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    "ignore:Core Pydantic V1 functionality isn't compatible with Python 3\\.14 or greater\\.:UserWarning:langchain_core\\.utils\\.pydantic",
+]

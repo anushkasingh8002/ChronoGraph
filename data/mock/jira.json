@@ -1,0 +1,362 @@
+[
+  {
+    "id": "jira-2022-01-18-0001",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-01-18T10:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-101",
+    "text": "INFRA-101 [FinOps]: Audit Q4 2021 AWS spend spike across NAT Gateway, EC2, and RDS Multi-AZ and identify top cost drivers."
+  },
+  {
+    "id": "jira-2022-02-01-0002",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-02-01T14:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-104",
+    "text": "INFRA-104 [Spike]: Provision sandbox GCP project with GKE Autopilot to benchmark node scaling and operational overhead vs AWS EKS."
+  },
+  {
+    "id": "jira-2022-02-14-0003",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2022-02-14T11:20:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-42",
+    "text": "DATA-42 [Investigation]: Benchmark AWS Redshift concurrency limits against Google Cloud BigQuery on 90-day event dataset."
+  },
+  {
+    "id": "jira-2022-03-07-0004",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2022-03-07T09:45:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-112",
+    "text": "INFRA-112 [Cost]: Enable AWS VPC Gateway Endpoints for S3 and DynamoDB as immediate AWS cost mitigation."
+  },
+  {
+    "id": "jira-2022-04-04-0005",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2022-04-04T15:10:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-88",
+    "text": "OPS-88 [IT]: Provision developer MacBook Pro laptops and hardware tokens for two April engineering hires."
+  },
+  {
+    "id": "jira-2022-05-19-0006",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2022-05-19T13:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-125",
+    "text": "INFRA-125 [Tech Debt]: Modularise monolithic AWS Terraform state into isolated domain workspaces prior to any multi-cloud evaluation."
+  },
+  {
+    "id": "jira-2022-06-28-0007",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2022-06-28T16:25:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-67",
+    "text": "DATA-67 [Design]: Scope Dataflow refactor strategy so AWS EMR Spark jobs are not lifted-and-shifted with legacy tech debt."
+  },
+  {
+    "id": "jira-2022-08-09-0008",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-08-09T10:50:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-103",
+    "text": "OPS-103 [Frontend]: Refresh marketing landing page testimonial copy and Figma SVG brand icons."
+  },
+  {
+    "id": "jira-2022-09-12-0009",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2022-09-12T14:15:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-141",
+    "text": "INFRA-141 [RFC]: Draft AWS-to-GCP cloud migration evaluation covering GKE, Cloud SQL, BigQuery, and IAM architecture."
+  },
+  {
+    "id": "jira-2022-10-17-0010",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2022-10-17T11:40:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-149",
+    "text": "INFRA-149 [FinOps]: Model 45 TB/month customer egress costs on GCP versus AWS CloudFront before any architecture sign-off."
+  },
+  {
+    "id": "jira-2022-11-21-0011",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2022-11-21T15:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-156",
+    "text": "INFRA-156 [Risk]: Document zero-downtime cutover requirements for PostgreSQL migration from AWS RDS to Cloud SQL."
+  },
+  {
+    "id": "jira-2022-12-08-0012",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2022-12-08T12:00:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-119",
+    "text": "OPS-119 [Security]: Track completion of annual SOC2 security awareness training across engineering and product."
+  },
+  {
+    "id": "jira-2023-01-12-0013",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-01-12T10:20:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-163",
+    "text": "INFRA-163 [Proposal]: Formalise AWS-to-GCP migration proposal (ADR-2023-06) with phased rollout gates ahead of AWS EDP renewal."
+  },
+  {
+    "id": "jira-2023-01-30-0014",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-01-30T16:15:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-168",
+    "text": "INFRA-168 [Auth]: Implement dual-JWKS validation in auth-gateway for zero-logout transition between AWS Cognito and GCP Identity Platform."
+  },
+  {
+    "id": "jira-2023-02-17-0015",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-02-17T13:45:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-172",
+    "text": "INFRA-172 [Procurement]: Negotiate GCP Committed Use Discounts, Cloud CDN egress addendum, and migration credits vs AWS renewal offer."
+  },
+  {
+    "id": "jira-2023-03-06-0016",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-03-06T09:50:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-131",
+    "text": "OPS-131 [Bug]: Fix broken password-reset email template logo alignment on Outlook desktop clients."
+  },
+  {
+    "id": "jira-2023-03-20-0017",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-03-20T14:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-179",
+    "text": "INFRA-179 [Risk Spike]: Validate pglogical replication lag between AWS RDS and GCP Cloud SQL under 2x peak write traffic."
+  },
+  {
+    "id": "jira-2023-04-05-0018",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-04-05T11:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-184",
+    "text": "INFRA-184 [CI/CD]: Set up GitHub Actions OIDC Workload Identity Federation for GCP deployment pipelines."
+  },
+  {
+    "id": "jira-2023-04-21-0019",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-04-21T15:15:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-91",
+    "text": "DATA-91 [Benchmark]: Compare GCP Dataflow sessionisation pipeline runtime and cost against AWS EMR cluster."
+  },
+  {
+    "id": "jira-2023-05-08-0020",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-05-08T10:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-191",
+    "text": "INFRA-191 [Observability]: Verify Cloud CDN egress addendum pricing and Prometheus remote-write alerting parity on GCP staging."
+  },
+  {
+    "id": "jira-2023-05-24-0021",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-05-24T14:50:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-195",
+    "text": "INFRA-195 [Compliance]: Complete Google Cloud DPA review and SOC2 control mapping ahead of ADR-2023-06 approval."
+  },
+  {
+    "id": "jira-2023-06-08-0022",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-06-08T15:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-200",
+    "text": "INFRA-200 [Epic]: Execute approved ADR-2023-06 AWS-to-GCP production migration across Waves 1, 2, and 3."
+  },
+  {
+    "id": "jira-2023-06-19-0023",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-06-19T11:10:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-148",
+    "text": "OPS-148 [UI]: Improve dark-mode contrast ratio on user account notification settings modal."
+  },
+  {
+    "id": "jira-2023-06-23-0024",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-06-23T10:15:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-203",
+    "text": "INFRA-203 [Wave 1]: Provision GCP Organization hierarchy, production VPC, private service access, and Cloud NAT."
+  },
+  {
+    "id": "jira-2023-07-06-0025",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-07-06T13:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-207",
+    "text": "INFRA-207 [Wave 1]: Stand up production GKE Autopilot cluster in us-central1 and configure Artifact Registry."
+  },
+  {
+    "id": "jira-2023-07-18-0026",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-07-18T16:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-211",
+    "text": "INFRA-211 [Wave 1]: Roll out cloud-agnostic Pub/Sub messaging interface across backend services prior to cutover."
+  },
+  {
+    "id": "jira-2023-07-27-0027",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-07-27T11:45:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-104",
+    "text": "DATA-104 [Wave 2]: Transfer 18 TB historical parquet data lake from AWS S3 to Google Cloud Storage with checksum audit."
+  },
+  {
+    "id": "jira-2023-08-10-0028",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-08-10T14:20:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-161",
+    "text": "OPS-161 [Admin]: Issue building access badges and update onboarding Notion checklist for Q3 interns."
+  },
+  {
+    "id": "jira-2023-08-18-0029",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-08-18T10:30:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-109",
+    "text": "DATA-109 [Wave 2]: Run two-week shadow validation comparing AWS Redshift outputs against GCP BigQuery Standard SQL models."
+  },
+  {
+    "id": "jira-2023-09-01-0030",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-09-01T15:00:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-218",
+    "text": "INFRA-218 [Wave 3]: Fix Cloud SQL Auth Proxy PgBouncer sidecar pool exhaustion discovered during load testing."
+  },
+  {
+    "id": "jira-2023-09-08-0031",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-09-08T16:40:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-114",
+    "text": "DATA-114 [Wave 2]: Complete production cutover of BI and Dataflow pipelines to BigQuery and freeze AWS Redshift."
+  },
+  {
+    "id": "jira-2023-09-18-0032",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-09-18T11:25:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-224",
+    "text": "INFRA-224 [Wave 3]: Shift 10% canary API traffic from AWS ALB to GCP Cloud Load Balancing and track p99 latency."
+  },
+  {
+    "id": "jira-2023-09-26-0033",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-09-26T09:50:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-229",
+    "text": "INFRA-229 [Wave 3]: Execute scheduled rollback drill verifying <30s DNS failover between GCP and AWS."
+  },
+  {
+    "id": "jira-2023-10-04-0034",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-10-04T13:15:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-174",
+    "text": "OPS-174 [IT]: Update VPN client troubleshooting FAQ page for macOS Sonoma laptops."
+  },
+  {
+    "id": "jira-2023-10-14-0035",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-10-14T08:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-235",
+    "text": "INFRA-235 [Wave 3]: Execute production PostgreSQL cutover from AWS RDS to GCP Cloud SQL and shift 100% API traffic."
+  },
+  {
+    "id": "jira-2023-10-20-0036",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-10-20T14:10:00Z",
+    "url": "https://example.atlassian.net/browse/DATA-121",
+    "text": "DATA-121 [Wave 3]: Repoint BigQuery CDC connectors directly to promoted GCP Cloud SQL primary instance."
+  },
+  {
+    "id": "jira-2023-10-27-0037",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-10-27T11:55:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-241",
+    "text": "INFRA-241 [Wave 3]: Migrate remaining async worker deployments and webhook consumers from AWS ECS to GCP Cloud Run."
+  },
+  {
+    "id": "jira-2023-11-06-0038",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-11-06T10:05:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-246",
+    "text": "INFRA-246 [Decommission]: Track AWS RDS snapshot archival, standby teardown, and Redshift/EMR account cleanup."
+  },
+  {
+    "id": "jira-2023-11-15-0039",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-11-15T15:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-251",
+    "text": "INFRA-251 [Cleanup]: Remove AWS Cognito dual-auth fallback flags and legacy SQS adapters from backend repositories."
+  },
+  {
+    "id": "jira-2023-11-24-0040",
+    "source": "jira",
+    "author": "Marcus Chen",
+    "timestamp": "2023-11-24T12:20:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-189",
+    "text": "OPS-189 [Product]: Add CSV export support for user billing receipt history table."
+  },
+  {
+    "id": "jira-2023-11-29-0041",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-11-29T11:40:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-258",
+    "text": "INFRA-258 [FinOps]: Audit first full month of production GCP Cloud CDN egress and GKE Autopilot billing metrics."
+  },
+  {
+    "id": "jira-2023-12-05-0042",
+    "source": "jira",
+    "author": "Arjun Mehta",
+    "timestamp": "2023-12-05T14:00:00Z",
+    "url": "https://example.atlassian.net/browse/OPS-195",
+    "text": "OPS-195 [Docs]: Update developer setup handbook with new pre-commit hook requirements and IDE extensions."
+  },
+  {
+    "id": "jira-2023-12-07-0043",
+    "source": "jira",
+    "author": "Elena Rostova",
+    "timestamp": "2023-12-07T16:10:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-263",
+    "text": "INFRA-263 [Retro]: Publish AWS-to-GCP migration post-mortem documenting Terraform modularisation and zero-downtime DB cutover."
+  },
+  {
+    "id": "jira-2023-12-14-0044",
+    "source": "jira",
+    "author": "Sofia Alvarez",
+    "timestamp": "2023-12-14T15:50:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-269",
+    "text": "INFRA-269 [Vendor]: Terminate AWS Enterprise Support agreement and update SOC2 vendor inventory to Google Cloud."
+  },
+  {
+    "id": "jira-2023-12-18-0045",
+    "source": "jira",
+    "author": "Priya Nair",
+    "timestamp": "2023-12-18T11:30:00Z",
+    "url": "https://example.atlassian.net/browse/INFRA-274",
+    "text": "INFRA-274 [Closeout]: Finalise Cloud DNS cutover verification and close parent AWS-to-GCP epic INFRA-200."
+  }
+]

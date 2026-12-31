@@ -1,0 +1,234 @@
+[
+  {
+    "id": "q01",
+    "question": "Why did we switch from AWS to GCP in 2023, and what were the main engineering concerns?",
+    "expected_key_facts": [
+      "egress",
+      "Cloud CDN",
+      "ADR-2023-06",
+      "Priya Nair"
+    ],
+    "expected_order": [
+      "2023-03",
+      "2023-05",
+      "2023-06"
+    ],
+    "session_id": "eval-main"
+  },
+  {
+    "id": "q02",
+    "question": "Who disagreed with moving to GCP?",
+    "expected_key_facts": [
+      "Priya Nair",
+      "egress"
+    ],
+    "expected_order": [
+      "2023-01",
+      "2023-03"
+    ],
+    "session_id": "eval-main"
+  },
+  {
+    "id": "q03",
+    "question": "How did Priya Nair's stance on GCP change between 2022 and May 2023?",
+    "expected_key_facts": [
+      "Priya Nair",
+      "egress",
+      "Cloud CDN",
+      "GCP"
+    ],
+    "expected_order": [
+      "ARGUED_AGAINST",
+      "ADVOCATED_FOR"
+    ],
+    "session_id": "eval-stance"
+  },
+  {
+    "id": "q04",
+    "question": "What AWS cost drivers triggered the early 2022 FinOps evaluation?",
+    "expected_key_facts": [
+      "NAT Gateway",
+      "RDS",
+      "Redshift"
+    ],
+    "expected_order": [
+      "2022-01",
+      "2022-03"
+    ],
+    "session_id": "eval-finops"
+  },
+  {
+    "id": "q05",
+    "question": "Who advocated for GCP and BigQuery from the start?",
+    "expected_key_facts": [
+      "Arjun Mehta",
+      "Marcus Chen",
+      "BigQuery"
+    ],
+    "expected_order": [
+      "2022-01",
+      "2022-03"
+    ],
+    "session_id": "eval-advocates"
+  },
+  {
+    "id": "q06",
+    "question": "What migration risks did Elena Rostova raise regarding databases and authentication?",
+    "expected_key_facts": [
+      "Elena Rostova",
+      "Cloud SQL",
+      "pglogical",
+      "JWKS"
+    ],
+    "expected_order": [
+      "2022-11",
+      "2023-02",
+      "2023-04"
+    ],
+    "session_id": "eval-risks"
+  },
+  {
+    "id": "q07",
+    "question": "Why did Marcus Chen insist on refactoring AWS EMR jobs to Dataflow instead of lift-and-shift?",
+    "expected_key_facts": [
+      "Marcus Chen",
+      "EMR",
+      "Dataflow"
+    ],
+    "expected_order": [
+      "2022-06",
+      "2023-04"
+    ],
+    "session_id": "eval-data"
+  },
+  {
+    "id": "q08",
+    "question": "What commercial and compliance milestones led Sofia Alvarez to approve ADR-2023-06?",
+    "expected_key_facts": [
+      "Sofia Alvarez",
+      "Committed Use",
+      "Cloud CDN",
+      "ADR-2023-06"
+    ],
+    "expected_order": [
+      "2023-02",
+      "2023-03",
+      "2023-06"
+    ],
+    "session_id": "eval-approval"
+  },
+  {
+    "id": "q09",
+    "question": "Who proposed and who approved ADR-2023-06?",
+    "expected_key_facts": [
+      "Arjun Mehta",
+      "Sofia Alvarez",
+      "ADR-2023-06"
+    ],
+    "expected_order": [
+      "PROPOSED",
+      "APPROVED"
+    ],
+    "session_id": "eval-adr"
+  },
+  {
+    "id": "q10",
+    "question": "What is the timeline of the GKE Autopilot and networking foundation rollout in mid 2023?",
+    "expected_key_facts": [
+      "Terraform",
+      "GKE",
+      "Cloud Monitoring"
+    ],
+    "expected_order": [
+      "2023-06",
+      "2023-07"
+    ],
+    "session_id": "eval-wave1"
+  },
+  {
+    "id": "q11",
+    "question": "How was the data platform migrated from AWS S3 and Redshift to BigQuery in 2023?",
+    "expected_key_facts": [
+      "S3",
+      "BigQuery",
+      "Redshift"
+    ],
+    "expected_order": [
+      "2023-07",
+      "2023-08",
+      "2023-09"
+    ],
+    "session_id": "eval-wave2"
+  },
+  {
+    "id": "q12",
+    "question": "What bug was caught during Cloud SQL load testing before canary traffic shifted?",
+    "expected_key_facts": [
+      "PgBouncer",
+      "Cloud SQL",
+      "503"
+    ],
+    "expected_order": [
+      "2023-08",
+      "2023-09"
+    ],
+    "session_id": "eval-pgbouncer"
+  },
+  {
+    "id": "q13",
+    "question": "Give the timeline of the Wave 3 canary traffic shift, rollback drill, and production cutover.",
+    "expected_key_facts": [
+      "10%",
+      "rollback",
+      "Cloud SQL",
+      "100%"
+    ],
+    "expected_order": [
+      "2023-09",
+      "2023-10"
+    ],
+    "session_id": "eval-wave3"
+  },
+  {
+    "id": "q14",
+    "question": "Who committed code for the dual-JWKS auth and Cloud SQL cutover?",
+    "expected_key_facts": [
+      "Elena Rostova",
+      "JWKS",
+      "Cloud SQL"
+    ],
+    "expected_order": [
+      "2023-01",
+      "2023-10"
+    ],
+    "session_id": "eval-commits"
+  },
+  {
+    "id": "q15",
+    "question": "How was AWS infrastructure decommissioned in November and December 2023?",
+    "expected_key_facts": [
+      "EKS",
+      "RDS",
+      "Route53"
+    ],
+    "expected_order": [
+      "2023-11",
+      "2023-12"
+    ],
+    "session_id": "eval-decomm"
+  },
+  {
+    "id": "q16",
+    "question": "Summarise the final cost and latency outcomes after migrating to GCP.",
+    "expected_key_facts": [
+      "29%",
+      "BigQuery",
+      "Cloud CDN"
+    ],
+    "expected_order": [
+      "2023-11",
+      "2023-12"
+    ],
+    "session_id": "eval-summary"
+  }
+]
